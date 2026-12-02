@@ -54,7 +54,11 @@ cheap.
   CI on unformatted/unlinted code with no extra `--check` step. mypy and
   pytest are NOT pre-commit hooks (version-dependent) -- they get the matrixed
   `typecheck`/`test` jobs.
-- **Locked sync**: use `--locked` only when `uv.lock` is committed.
+- **Locked sync**: use `--locked` only when `uv.lock` is committed. The
+  workflow's `UV_NO_SYNC` stops `uv run` from syncing, so give every job that
+  calls `uv run` its own `uv sync` step. Keep `--locked` on that step, because
+  `uv run` no longer checks that the lock is current (`--no-sync` implies
+  `--frozen`).
 - **Coverage**: if the project configures pytest-cov, keep its flags; do not
   add coverage reporting the project has not asked for.
 - **One required check**: `required-checks` needs every other job, so it is
@@ -82,6 +86,13 @@ permissions:
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: true
+
+# Each job's `uv sync` step alone decides what is installed. Without this, a
+# bare `uv run` syncs first, which brings back the default groups after a
+# partial sync and re-resolves a lowest-direct install. A job that skips its
+# sync step fails on a missing module instead.
+env:
+  UV_NO_SYNC: "1"
 
 jobs:
   # Single source of truth for the Python matrix: derive it from the

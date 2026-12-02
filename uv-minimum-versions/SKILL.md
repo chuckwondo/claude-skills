@@ -254,9 +254,12 @@ Adding `--no-sync` to the test step fixes that step only. Any earlier step that
 uses `uv run` has already replaced the floors.
 
 **Fix.** Set `UV_RESOLUTION: ${{ matrix.resolution }}` at job level, so every uv
-command in the job uses the job's mode. Also print the versions the floor job
-tested (`uv tree --frozen --depth 1`), because that job's lock is never
-committed and the log is the only record. Recipe in `reference.md`.
+command in the job uses the job's mode. A workflow-level `UV_NO_SYNC: "1"`, as
+in github-workflows' CI template, is a second guard, because `uv run` then never
+syncs, and only the install steps decide what the job tests. Also print the
+versions the floor job tested (`uv tree --frozen --depth 1`), because that job's
+lock is never committed and the log is the only record. Recipe in
+`reference.md`.
 
 ### 6. A failure at the floors is not always a floor problem
 
