@@ -7,13 +7,14 @@ They may lag the latest release; once Dependabot is configured for the
 `github-actions` ecosystem (see `references/security.md`), it will bump both
 the SHAs and the tag comments automatically.
 
-**Snapshot date: 2026-06-11.** If you have network access, prefer live
-resolution (see SKILL.md) over this table.
+**Snapshot date: 2026-06-11** (setup-uv: 2026-12-02, because the templates'
+`version: latest-known` needs v10.0.0 or later). If you have network access,
+prefer live resolution (see SKILL.md) over this table.
 
 | Action | Tag | Commit SHA |
 |---|---|---|
 | actions/checkout | v6.0.3 | df4cb1c069e1874edd31b4311f1884172cec0e10 |
-| astral-sh/setup-uv | v8.2.0 | fac544c07dec837d0ccb6301d7b5580bf5edae39 |
+| astral-sh/setup-uv | v10.4.1 | 2a39bcff78b189a5800d31cfcf0205c7a3e8381e |
 | actions/upload-artifact | v7.0.1 | 043fb46d1a93c77aae656e7c1c64a875d1fc6a0a |
 | actions/download-artifact | v8.0.1 | 3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c |
 | pypa/gh-action-pypi-publish | v1.14.0 | cef221092ed1bacb1cc03d23a2d87d1d172e277b |
