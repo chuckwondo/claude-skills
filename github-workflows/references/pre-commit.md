@@ -40,6 +40,8 @@ stock `pre-commit`, the identical file works -- just substitute the commands.
 - **Workflow hooks pull their weight here.** `actionlint` and `zizmor` are the
   same validators this skill runs by hand; as hooks they keep
   `.github/workflows/` clean on every commit, not just at generation time.
+  The zizmor hook usually runs offline, because a commit hook rarely has
+  `GH_TOKEN` set, so CI's `checks` job runs it again with a token.
 - **`validate-pyproject` for any Python project**, and the shebang pair
   (`check-executables-have-shebangs`, `check-shebang-scripts-are-executable`)
   -- the former schema-validates `pyproject.toml` beyond mere TOML syntax, the

@@ -156,14 +156,20 @@ examples:
 Run both tools if installed; if missing, offer to install via Homebrew:
 
 ```bash
-actionlint                      # syntax, expression, and shellcheck errors
-zizmor .github/workflows/       # security smells (unpinned actions, injection, credentials)
+actionlint                                             # syntax, expression, and shellcheck errors
+GH_TOKEN="$(gh auth token)" zizmor .github/workflows/  # security smells (unpinned actions, injection, credentials)
 # missing? -> brew install actionlint zizmor
 ```
 
 Fix everything they report before showing the user the result. Zizmor
 findings at `Medium` or above should never ship; use your judgment on
 pedantic/`Low` findings and say so explicitly when you leave one in place.
+
+Without a token, zizmor runs offline, so it skips the audits that query
+GitHub (e.g., `known-vulnerable-actions`, `impostor-commit`) and still
+passes. If `gh` is not logged in, zizmor exits with `GitHub token cannot be
+empty`. Then run it without `GH_TOKEN`, and tell the user that the online
+audits did not run.
 
 ## Step 6: Report required settings
 
