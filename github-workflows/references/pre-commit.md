@@ -7,7 +7,8 @@ before they reach CI. The config is the standard `.pre-commit-config.yaml`
 format; the recommended runner is [`prek`](https://github.com/j178/prek), a
 fast Rust drop-in for `pre-commit` that reads the same file. Every
 `pre-commit` command has a `prek` equivalent, and only the template's
-`repo: builtin` block is prek-specific.
+`repo: builtin` block and its `minimum_prek_version` and `update` keys are
+prek-specific.
 
 ## Why prek
 
@@ -17,8 +18,12 @@ faster and there is no `pre-commit` virtualenv to manage. It honors the same
 also builds in the common hygiene hooks, which the template selects with
 `repo: builtin`, so they install nothing. If the user prefers stock
 `pre-commit`, which rejects `repo: builtin`, point that block at
-`https://github.com/pre-commit/pre-commit-hooks` with a pinned `rev` and
-substitute the commands.
+`https://github.com/pre-commit/pre-commit-hooks` with a pinned `rev`, drop
+the `minimum_prek_version` and `update` keys, which it ignores with a
+warning, and substitute the commands. Its `pre-commit autoupdate --freeze`
+pins SHAs as `prek update` does, but without a cooldown, and it takes the
+newest tag on each hook repo's default branch, which can be older than the
+current pin.
 
 ## Adaptation rules
 
@@ -100,57 +105,55 @@ in `rev` and check it out exactly like a tag:
 rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # v6.0.0
 ```
 
-The template below shows tags for readability; harden it to SHAs immediately
-after writing by running the pin script (see "Updating the pins"). If a team
+The template below shows tags for readability. Harden it to SHAs right after
+writing it by running `prek update` (see "Updating the pins"). If a team
 explicitly prefers tag pins for simpler maintenance, that is a defensible
 downgrade -- say so rather than leaving it implicit.
 
 Dependabot keeps these pins current, as it does the workflow SHAs, once
 `.github/dependabot.yml` has a `pre-commit` entry (see
 `references/security.md`). It moves each SHA to a newer tag's commit and
-rewrites the `# tag` comment to match. The pin script still does the first
-pinning, and "Updating the pins" covers an update by hand.
+rewrites the `# tag` comment to match. "Updating the pins" covers an update
+by hand.
 
 ## Updating the pins
 
-`prek autoupdate` (or `pre-commit autoupdate`) moves every `rev` to the latest
-release **tag** -- it does not understand SHAs and will overwrite them. So the
-maintenance cycle is two steps: autoupdate to discover new versions, then
-re-pin to SHAs.
+The template's `update` key makes a plain `prek update` take each hook's
+newest tag that is at least `cooldown_days` old and write its commit SHA
+with a `# frozen: <tag>` comment, which Dependabot also reads. Keep
+`cooldown_days` equal to the Dependabot cooldown in `references/security.md`,
+so an update by hand does not adopt a release that Dependabot would still
+hold back.
 
 ```bash
-prek autoupdate                  # rev: -> latest tags (drops SHA pins)
-scripts/pin-precommit-shas.sh    # tags -> SHA # tag (restores immutable pins)
-prek run --all-files             # exercise the new versions; fix fallout
+prek update            # newest tag past the cooldown -> SHA # frozen: tag
+prek run --all-files   # exercise the new versions, and fix fallout
 ```
 
-`scripts/pin-precommit-shas.sh` (in this skill) rewrites each hook's `rev` to
-the commit SHA of its tag using `git ls-remote` (no auth, any git host),
-preserving the `# tag` comment as the source of truth. It is idempotent and
-skips `repo: local` / `repo: meta`. Run it on first generation too, to convert
-the template's tags to SHAs. Copy it into the target repo (e.g.,
-`scripts/`) so the maintenance command lives with the project.
-
-The `rev-must-be-sha` local hook in the template **enforces** this: it fails
-(locally and in CI, since the `checks` job runs `prek`) whenever a `rev:` is a
-bare tag rather than a SHA -- i.e., an `autoupdate` that skipped the re-pin
-step. It is offline and lookahead-free (Rust-regex safe for prek). This is the
-guardrail that makes the manual pin step safe to forget; the failure message
-names the script to run.
+The template's `rev-must-be-sha` local hook fails, locally and in CI (the
+`checks` job runs `prek`), whenever a `rev:` is not a full 40-character SHA,
+so it catches a tag or a short SHA left by an update that did not freeze.
+It runs offline, and its failure message names the command to run.
 
 ## Template
 
 ```yaml
 # Local hooks run by prek (https://github.com/j178/prek), a fast Rust drop-in
-# for pre-commit that reads this same file. Set up once with `prek install`;
-# run on demand with `prek run --all-files`. (`pre-commit` works unchanged too.)
+# for pre-commit that reads this same file. Set up once with `prek install`,
+# and run on demand with `prek run --all-files`.
 #
 # Each `rev` is pinned to a commit SHA (tag in the trailing comment) so a
-# repointed tag cannot silently change the code these hooks run. To update:
+# repointed tag cannot silently change the code these hooks run. To update,
+# run `prek update`.
 #
-#     prek autoupdate && ./scripts/pin-precommit-shas.sh
-#
-# autoupdate moves revs to the latest tags; the script re-pins them to SHAs.
+# The `update` key's `freeze` needs prek 0.4.10 or later.
+minimum_prek_version: "0.4.10"
+# `prek update` takes each hook's newest tag at least cooldown_days old (keep
+# it equal to Dependabot's cooldown) and pins its SHA with a
+# `# frozen: <tag>` comment.
+update:
+  cooldown_days: 7
+  freeze: true
 repos:
   # General hygiene, from prek's built-in Rust hooks (prek 0.3.8 or later),
   # which install nothing. With stock pre-commit, which rejects
@@ -252,17 +255,17 @@ repos:
         entry: gitleaks git --redact --verbose
         stages: [manual]
 
-  # Fail if any hook `rev:` is a bare tag instead of a commit SHA -- catches a
-  # `prek autoupdate` that was not followed by ./scripts/pin-precommit-shas.sh.
+  # Fail if any hook `rev:` is not a full commit SHA, which catches a tag or a
+  # short SHA left by an update that did not freeze.
   - repo: local
     hooks:
       - id: rev-must-be-sha
-        name: pre-commit revs must be SHA-pinned (run ./scripts/pin-precommit-shas.sh)
+        name: pre-commit revs must be SHA-pinned (run prek update)
         language: pygrep
         files: '^\.pre-commit-config\.yaml$'
-        # Matches a rev: whose value has a non-hex char (i.e. a tag, not a SHA).
-        # Lookahead-free so it works under prek's (Rust) regex engine too.
-        entry: '(?m)^\s*rev:\s+[0-9a-fA-F]*[^0-9a-fA-F\s#]'
+        # Matches a rev: whose value is not 40 hex characters followed by
+        # whitespace or the end of the line.
+        entry: '(?m)^\s*rev:\s+(?![0-9a-fA-F]{40}(?:\s|$))'
 
 # mypy and pytest are deliberately omitted: both are version-dependent, so a
 # single-version local hook can pass while CI's Python matrix fails. They run
@@ -274,6 +277,7 @@ repos:
 ```bash
 uv tool install prek          # or: uvx prek ... / brew install prek / pipx install prek
 prek install                  # register the git hook(s) in .git/hooks
+git add .pre-commit-config.yaml .github  # --all-files skips untracked files
 prek run --all-files          # run every hook over the whole tree (do this once now)
 prek run --hook-stage manual gitleaks-history --all-files  # scan every commit too
 ```
