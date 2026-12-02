@@ -142,6 +142,12 @@ teams to ignore the check. Mention that the user can tighten it.
 ```yaml
 # Dependabot: opens grouped PRs to update GitHub Actions pins and dependencies
 # on a schedule. A cooldown holds back brand-new releases (see note below).
+#
+# These groups apply to version updates only, the default without
+# `applies-to`. Do not add a group with `applies-to: security-updates`, and
+# keep the repository's "Grouped security updates" setting off, because while
+# a grouped security PR is open, Dependabot defers every new security fix in
+# that group.
 version: 2
 updates:
   - package-ecosystem: github-actions
