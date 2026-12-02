@@ -183,8 +183,11 @@ example:
   with required reviewers.
 - **CodeQL / dependency review on private repos**: requires GitHub Advanced
   Security.
-- **Branch protection**: suggest requiring the CI check on `main` once the
-  first run is green.
+- **Branch protection**: once the first run passes, suggest a ruleset on
+  `main` that requires only the `Required checks` job, with GitHub Actions as
+  its expected source (`integration_id` 15368 in the API), so a status that
+  another integration sets cannot satisfy it. Do not require the matrix jobs,
+  whose names change with the supported Pythons.
 - **Dependabot**: no settings needed for version updates via
   `.github/dependabot.yml`, but security updates are toggled in repo
   Settings -> Advanced Security.
