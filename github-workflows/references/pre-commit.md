@@ -136,7 +136,12 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks: # ids sorted ascending (case-insensitive)
+      # --enforce-all checks every file it is given, not only newly added ones,
+      # so CI's --all-files run also checks committed files. uv.lock is
+      # generated and grows with the dependencies, so it is exempt.
       - id: check-added-large-files
+        args: [--enforce-all]
+        exclude: ^uv\.lock$
       - id: check-case-conflict
       - id: check-executables-have-shebangs
       - id: check-json
@@ -200,11 +205,18 @@ repos:
     hooks:
       - id: shellcheck
 
-  # Secret scanning
+  # Secret scanning. The commit hook scans the staged changes. CI also runs
+  # gitleaks-history, the same release over every commit in the checkout,
+  # because a commit made with --no-verify never ran the first.
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.30.1
     hooks:
       - id: gitleaks
+      - id: gitleaks
+        alias: gitleaks-history
+        name: Detect hardcoded secrets in every commit
+        entry: gitleaks git --redact --verbose
+        stages: [manual]
 
   # Fail if any hook `rev:` is a bare tag instead of a commit SHA -- catches a
   # `prek autoupdate` that was not followed by ./scripts/pin-precommit-shas.sh.
@@ -229,6 +241,7 @@ repos:
 uv tool install prek          # or: uvx prek ... / brew install prek / pipx install prek
 prek install                  # register the git hook(s) in .git/hooks
 prek run --all-files          # run every hook over the whole tree (do this once now)
+prek run --hook-stage manual gitleaks-history --all-files  # scan every commit too
 ```
 
 `prek run --all-files` is the validation step: run it after writing the file
@@ -236,7 +249,10 @@ and fix everything it reports, exactly as you would `actionlint`/`zizmor` for
 workflows. The first run often rewrites files (ruff format/fix, end-of-file,
 trailing whitespace) -- re-stage and re-run until clean. If `check-added-large-files`
 trips on a legitimately large committed file (e.g., a vendored fixture), raise
-its limit with `args: ["--maxkb=NNN"]` rather than deleting the hook.
+its limit with `args: ["--maxkb=NNN"]` rather than deleting the hook. If
+`gitleaks-history` finds a secret in an old commit, revoke the secret, then
+commit the fingerprint it prints to `.gitleaksignore`, because the commit stays
+in the history.
 
 ## Run in CI
 
@@ -247,7 +263,14 @@ install them. Enforce the same suite server-side with one CI job that runs
 ```yaml
       - name: Run pre-commit hooks (prek)
         run: uv run --quiet prek run --all-files --show-diff-on-failure
+      - name: Scan every commit for secrets
+        run: uv run --quiet prek run --hook-stage manual gitleaks-history --all-files
 ```
+
+The second step runs `gitleaks-history`, which `--all-files` skips because its
+stage is `manual`. It needs the checkout's `fetch-depth: 0`, because the
+default clone holds one commit, so the scan would miss a secret that a later
+commit deleted.
 
 This reuses the project's uv setup and the `prek` dev dependency -- no extra
 action to pin -- and is the single enforcement point: define the fast checks
