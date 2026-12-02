@@ -99,6 +99,31 @@ or independent of it) rather than widening the publish job's permissions:
 Note `TAG` passes through `env:` -- tag names are attacker-influenced in
 forks and must not be interpolated into `run:` directly.
 
+## When a workflow makes the tag or release
+
+GitHub starts no workflow run for a tag push or a release that a workflow
+makes with `GITHUB_TOKEN`. This template is safe, because a person pushes the
+tag. Two additions are not:
+
+- The `github-release` job creates its release with `github.token`, so a
+  workflow that runs `on: release` (e.g., a docs deploy) never starts from it.
+  Trigger that workflow on the same `v*` tag push instead.
+- Release automation such as release-please tags and releases with
+  `GITHUB_TOKEN` by default, so this workflow never starts, and nothing
+  reaches PyPI. titiler's 2.0.3 reached PyPI only after a maintainer published
+  its release by hand (developmentseed/titiler#1406). Run the `build` and
+  `publish` jobs in the automation's own workflow instead, gated on its
+  "release created" output (`release_created` for release-please), and
+  register that workflow's filename with PyPI. There `github.ref_name` is the
+  branch, so check out and compare the version against the tag the automation
+  outputs (`tag_name`).
+
+If publishing must stay in a separate workflow, pass the automation a GitHub
+App token, minted per run with `actions/create-github-app-token` (`client-id`,
+and only the `permission-*` inputs it needs), as titiler does
+(developmentseed/titiler#1407). That adds the App's private key as a
+long-lived secret, which the same-workflow form avoids.
+
 ## Required one-time setup (tell the user)
 
 1. **PyPI**: project page -> Publishing -> "Add a new publisher" -> GitHub,
