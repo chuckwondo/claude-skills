@@ -98,13 +98,15 @@ labels to path globs -- generate one from the repo's top-level structure
 # (mapping lives in .github/labeler.yml).
 name: Labeler
 
-on: [pull_request_target]
+on: [pull_request]
 
 permissions:
   contents: read
 
 jobs:
   label:
+    # A fork PR's token is read-only, so labeling would fail there.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -115,8 +117,25 @@ jobs:
         uses: actions/labeler@{SHA} # {TAG}
 ```
 
-This is the one sanctioned `pull_request_target` use in this skill: labeling
-fork PRs requires a write-capable token, and `actions/labeler` reads its
-config from the base branch and never checks out or executes PR head code.
-Do not add a checkout step to this job -- that is exactly the combination
-the security baseline forbids.
+Under `pull_request`, GitHub gives a fork PR's run a read-only token whatever
+the job requests, so `actions/labeler` would fail with `Resource not
+accessible by integration`. The `if:` skips those runs, so fork PRs go
+unlabeled instead of showing a failed check. Dependabot's PRs come from the
+repository itself and are labeled, because the job's `permissions:` raises
+their token.
+
+Labeling fork PRs needs `pull_request_target`, which runs with a write token.
+Offer it only when the user asks for labels on fork PRs, and tell them two
+things:
+
+- On a public repository, GitHub blocks `pull_request_target` by default, so
+  the workflow gets no runs until an Actions policy allows the event
+  (Settings -> Actions -> Policies, an event rule that allows
+  `pull_request_target`, targeted at this workflow file). See [Securely using
+  `pull_request_target`][prt-default].
+- The job must never check out or execute PR head code, because
+  `pull_request_target` hands that code a write token and the repository's
+  secrets. `actions/labeler` reads its config from the base branch and runs
+  no PR code, so do not add a checkout step.
+
+[prt-default]: https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target

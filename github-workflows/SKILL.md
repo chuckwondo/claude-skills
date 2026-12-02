@@ -108,9 +108,12 @@ cheap, and their absence is what security scanners flag first:
     run: echo "$TITLE"
   ```
 
-- **No `pull_request_target`** unless the user explicitly needs
-  fork-PR access to secrets, and never combine it with a checkout of the PR
-  head. Use plain `pull_request` and explain the trade-off if asked.
+- **No `pull_request_target`** unless the user explicitly needs a write
+  token or secrets on fork PRs, and never combine it with a checkout of the
+  PR head. On a public repository, GitHub also blocks the event by default
+  until an Actions policy allows it (see "Labeler" in
+  `references/hygiene.md`). Use plain `pull_request` and explain the
+  trade-off if asked.
 - **`concurrency` groups** on CI-style workflows so superseded runs cancel:
 
   ```yaml
