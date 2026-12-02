@@ -5,17 +5,20 @@ Target file: `.pre-commit-config.yaml`
 Local hooks that catch formatting, lint, workflow, and secret problems
 before they reach CI. The config is the standard `.pre-commit-config.yaml`
 format; the recommended runner is [`prek`](https://github.com/j178/prek), a
-fast Rust drop-in for `pre-commit` that reads the same file unchanged. Every
-`pre-commit` command has a `prek` equivalent, so a project can adopt either
-without changing this file.
+fast Rust drop-in for `pre-commit` that reads the same file. Every
+`pre-commit` command has a `prek` equivalent, and only the template's
+`repo: builtin` block is prek-specific.
 
 ## Why prek
 
 `prek` is a single static binary with no Python bootstrap, so hooks start
 faster and there is no `pre-commit` virtualenv to manage. It honors the same
-`.pre-commit-config.yaml`, the same hook repos, and the same `rev` pinning, so
-nothing below is prek-specific except the command names. If the user prefers
-stock `pre-commit`, the identical file works -- just substitute the commands.
+`.pre-commit-config.yaml`, the same hook repos, and the same `rev` pinning. It
+also builds in the common hygiene hooks, which the template selects with
+`repo: builtin`, so they install nothing. If the user prefers stock
+`pre-commit`, which rejects `repo: builtin`, point that block at
+`https://github.com/pre-commit/pre-commit-hooks` with a pinned `rev` and
+substitute the commands.
 
 ## Adaptation rules
 
@@ -41,6 +44,16 @@ stock `pre-commit`, the identical file works -- just substitute the commands.
   behind the project's `[tool.uv] required-version` and then fails every commit
   that touches `pyproject.toml`. For a `requirements.txt`/pip project, remove
   it.
+- **Run Python hooks from `uv.lock`.** A remote hook's `rev` pins the hook's
+  own code, not the packages its environment installs, and the project's
+  `[tool.uv] exclude-newer` does not reach that environment, so it can install
+  a release published that day. So the hygiene hooks are prek's built-in ones
+  (`repo: builtin`), which install nothing, and validate-pyproject runs from
+  the dev group (`uv add --dev "validate-pyproject[all]"`) through a
+  `repo: local` hook. prek does not build in `debug-statements`, so enable
+  ruff's `T10` rules instead (`extend-select = ["T10"]` under
+  `[tool.ruff.lint]`). They flag `breakpoint()` and `pdb`, `ipdb`, and `pudb`,
+  though not rarer debuggers such as `q` or `wdb`.
 - **Workflow hooks pull their weight here.** `actionlint` and `zizmor` are the
   same validators this skill runs by hand; as hooks they keep
   `.github/workflows/` clean on every commit, not just at generation time.
@@ -132,9 +145,11 @@ names the script to run.
 #
 # autoupdate moves revs to the latest tags; the script re-pins them to SHAs.
 repos:
-  # General hygiene
-  - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v6.0.0
+  # General hygiene, from prek's built-in Rust hooks (prek 0.3.8 or later),
+  # which install nothing. With stock pre-commit, which rejects
+  # `repo: builtin`, use https://github.com/pre-commit/pre-commit-hooks at a
+  # pinned rev instead.
+  - repo: builtin
     hooks: # ids sorted ascending (case-insensitive)
       - id: check-added-large-files
       - id: check-case-conflict
@@ -144,7 +159,6 @@ repos:
       - id: check-shebang-scripts-are-executable
       - id: check-toml
       - id: check-yaml
-      - id: debug-statements
       - id: detect-private-key
       - id: end-of-file-fixer
       - id: mixed-line-ending
@@ -169,11 +183,15 @@ repos:
         files: ^(uv\.lock|pyproject\.toml|uv\.toml)$
         pass_filenames: false
 
-  # Schema-validate pyproject.toml (beyond TOML syntax)
-  - repo: https://github.com/abravalheri/validate-pyproject
-    rev: v0.25
+  # Schema-validate pyproject.toml (beyond TOML syntax) with the dev group's
+  # validate-pyproject[all], so uv.lock picks its version and dependencies.
+  - repo: local
     hooks:
       - id: validate-pyproject
+        name: validate-pyproject
+        entry: uv run --frozen validate-pyproject
+        language: system
+        files: ^pyproject\.toml$
 
   # GitHub Actions workflow lint + security (same tools this skill validates with)
   - repo: https://github.com/rhysd/actionlint
