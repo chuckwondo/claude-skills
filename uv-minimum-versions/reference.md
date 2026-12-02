@@ -372,9 +372,21 @@ updates:
 `lockfile-only` refreshes `uv.lock` but never touches `pyproject.toml`, so a
 floor rises only by a deliberate decision. Supported for the uv ecosystem per
 dependabot-core#12162. The cooldown holds back releases younger than 7 days, the
-same window the lock refresh uses. Under `lockfile-only`, Dependabot updates
-only your direct dependencies, so indirect ones go stale
-(dependabot-core#14073). See Keep indirect dependencies fresh.
+same window the lock refresh uses. Under `lockfile-only`, Dependabot's version
+updates leave two kinds of `uv.lock` entry stale:
+
+- Indirect dependencies, which the default `allow` excludes. Security updates
+  still reach them (dependabot-core#16686).
+- Any package whose newest release needs a newer Python than your floor, even
+  a direct one. Dependabot reports "No update possible" and leaves the
+  package's separate entry for newer Pythons behind too. On a Python 3.11
+  floor, titiler-covjson logged "No update possible for numpy 2.4.6" on
+  2026-11-15, while its Python 3.12 entry stayed at numpy 2.5.2 with 2.5.4
+  out. A lock refresh moved it to 2.5.5.
+
+Allowing every dependency type (`allow: [{ dependency-type: all }]`) covers
+only the first, so the scheduled refresh stays. See Keep indirect dependencies
+fresh.
 
 ### Keep indirect dependencies fresh
 
@@ -569,7 +581,7 @@ that runs uv. A personal access token also works, but it acts as
 you and expires.
 
 **The reminder issue workflow.** It opens an issue that asks a maintainer to
-run the refresh, as titiler-covjson does. It needs only `issues: write`, and CI
+run the refresh. It needs only `issues: write`, and CI
 starts normally, because a person opens the pull request. The refresh then
 runs with that person's uv, which is how titiler-covjson's lock lost its format
 revision, so set `required-version` too (trap 4):
@@ -697,8 +709,8 @@ uv / Dependabot:
 - uv resolution docs: <https://docs.astral.sh/uv/reference/settings/#resolution>
 - uv `UV_RESOLUTION` environment variable: <https://docs.astral.sh/uv/reference/environment/#uv_resolution>
 - Astral Dependabot guide: <https://docs.astral.sh/uv/guides/integration/dependabot/>
-- dependabot-core#12162 (uv `lockfile-only` support), #14073 (stale indirect
-  dependencies)
+- dependabot-core#12162 (uv `lockfile-only` support), #16686 (`lockfile-only`
+  updates for indirect dependencies)
 - uv `exclude-newer` setting: <https://docs.astral.sh/uv/reference/settings/#exclude-newer>
 - GitHub, which `GITHUB_TOKEN` events start workflow runs, and the approval a workflow's pull request needs: <https://docs.github.com/en/actions/concepts/security/github_token#when-github_token-triggers-workflow-runs>
 - peter-evans/create-pull-request, the workarounds for running CI on a bot's pull request: <https://github.com/peter-evans/create-pull-request/blob/main/docs/concepts-guidelines.md#triggering-further-workflow-runs>

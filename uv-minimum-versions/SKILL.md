@@ -321,10 +321,12 @@ update `uv.lock` and never touch `pyproject.toml`, and each one runs both ends:
 the `highest` jobs test the new release, and the floor job retests the unchanged
 floors. Without the setting, each update would also raise a floor, and the floor
 job would keep passing, because it tests whatever the floor was just raised to.
-Under `lockfile-only`, Dependabot updates only direct dependencies, so a
-scheduled `uv lock --upgrade` keeps the indirect ones current. Without the
-refresh, the `highest` jobs drift behind what a new install gets
-(`reference.md`, Keep indirect dependencies fresh).
+Dependabot's version updates still leave parts of `uv.lock` stale: indirect
+dependencies (unless `allow` includes them), and any package whose newest
+release needs a newer Python than your floor, even a direct one. A scheduled
+`uv lock --upgrade` keeps them current. Without the refresh, the `highest`
+jobs drift behind what a new install gets (`reference.md`, Keep indirect
+dependencies fresh).
 
 Both jobs block. The floor job exists to fail when a floor is wrong, and it can
 do that only if every uv command in it runs at the floors, which job-level
