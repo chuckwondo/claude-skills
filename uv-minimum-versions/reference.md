@@ -109,7 +109,11 @@ Notes:
 - **Derive the Python matrix from one source.** A small `config` job that reads
   the `Programming Language :: Python :: 3.x` classifiers from `pyproject.toml`
   and emits them as JSON keeps the matrix from drifting from declared support.
-  `python-versions[0]` is then the floor.
+  Sort the versions numerically, and fail the job when the oldest is not the
+  floor of `requires-python` or a minor version is missing, as
+  github-workflows' `config` job does. Only then is `python-versions[0]` the
+  floor. In file order, an unsorted list puts the floor job on the wrong Python
+  without an error.
 
 ### Gate it without per-job churn
 

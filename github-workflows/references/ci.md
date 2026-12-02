@@ -103,6 +103,7 @@ jobs:
           import os
           import pathlib
           import re
+          import sys
           import tomllib
 
           pyproject = tomllib.loads(pathlib.Path("pyproject.toml").read_text())
@@ -113,6 +114,27 @@ jobs:
               if classifier.startswith(classifier_prefix)
               and re.fullmatch(r"3\.\d+", classifier.removeprefix(classifier_prefix))
           ]
+
+          # Numeric order, so 3.9 sorts before 3.10.
+          python_versions.sort(key=lambda version: int(version.removeprefix("3.")))
+
+          # Jobs pinned to python-versions[0], such as coverage and a lowest-direct
+          # floor job, need it to be the floor of requires-python.
+          requires_python = pyproject["project"]["requires-python"]
+          floor = re.match(r">=\s*(3\.\d+)", requires_python)
+
+          if floor is None or floor[1] != python_versions[0]:
+              sys.exit(
+                  f"The oldest classifier, {python_versions[0]}, is not the floor of"
+                  f" requires-python {requires_python!r}"
+              )
+
+          # The matrix runs exactly the classifiers, so a skipped minor goes untested.
+          minors = [int(version.removeprefix("3.")) for version in python_versions]
+
+          if minors != list(range(minors[0], minors[-1] + 1)):
+              sys.exit(f"The classifiers skip a Python version: {python_versions}")
+
           with open(os.environ["GITHUB_OUTPUT"], "a") as github_output:
               github_output.write(f"python-versions={json.dumps(python_versions)}\n")
 
