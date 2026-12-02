@@ -372,9 +372,21 @@ updates:
 `lockfile-only` refreshes `uv.lock` but never touches `pyproject.toml`, so a
 floor rises only by a deliberate decision. Supported for the uv ecosystem per
 dependabot-core#12162. The cooldown holds back releases younger than 7 days, the
-same window the lock refresh uses. Under `lockfile-only`, Dependabot updates
-only your direct dependencies, so indirect ones go stale
-(dependabot-core#14073). See Keep indirect dependencies fresh.
+same window the lock refresh uses. Under `lockfile-only`, Dependabot's version
+updates leave two kinds of `uv.lock` entry stale:
+
+- Indirect dependencies, which the default `allow` excludes. Security updates
+  still reach them (dependabot-core#16686).
+- Any package whose newest release needs a newer Python than your floor, even
+  a direct one. Dependabot reports "No update possible" and leaves the
+  package's separate entry for newer Pythons behind too. On a Python 3.11
+  floor, titiler-covjson logged "No update possible for numpy 2.4.6" on
+  2026-11-15, while its Python 3.12 entry stayed at numpy 2.5.2 with 2.5.4
+  out. A lock refresh moved it to 2.5.5.
+
+Allowing every dependency type (`allow: [{ dependency-type: all }]`) covers
+only the first, so the scheduled refresh stays. See Keep indirect dependencies
+fresh.
 
 ### Keep indirect dependencies fresh
 
@@ -448,11 +460,12 @@ gh api repos/<owner>/<repo>/actions/permissions/workflow \
 
 The pull request workflow is the default, because it fixes how the refresh
 runs (the latest uv, always with `--no-build`), and the maintainer only
-reopens, reviews, and merges. The reminder issue workflow leaves the refresh to
-a person's machine and memory.
+approves its CI runs, reviews, and merges. The reminder issue workflow leaves
+the refresh to a person's machine and memory.
 
-**The pull request workflow.** It runs monthly and opens a pull request when
-the lock changes. Only the lock job runs uv, and it holds only read access (the
+**The pull request workflow.** It runs monthly on `main`, keeps one refresh
+pull request open while the lock differs from main's, and closes it once main
+has caught up. Only the lock job runs uv, and it holds only read access (the
 comment on that job says why). Without the setting,
 `gh pr create` fails after the branch is already pushed, leaving a stray
 branch:
@@ -467,6 +480,12 @@ on:
 
 permissions: {}
 
+# One refresh at a time, so a dispatch that overlaps the monthly run waits
+# for it instead of racing it to push the branch and open the pull request.
+concurrency:
+  group: refresh-lock
+  cancel-in-progress: false
+
 jobs:
   # This job runs `uv lock --upgrade`, which picks the newest allowed version of
   # every dependency and writes uv.lock. --no-build keeps uv from running any
@@ -476,6 +495,8 @@ jobs:
   # here can reach the write token. Steps within one job share a runner, so code
   # from an earlier step could reach a token scoped to a later one.
   lock:
+    # Only main is refreshed. A dispatch from another branch skips both jobs.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -501,30 +522,55 @@ jobs:
       - uses: actions/checkout@<sha>
         with:
           persist-credentials: false
+      # Unpack outside the checkout and copy in only uv.lock, so a tampered
+      # artifact cannot plant other files (e.g., .git/config) where git runs
+      # with the write token.
       - uses: actions/download-artifact@<sha>
         with:
           name: uv-lock
-      - name: Open a pull request if the lock changed
+          path: ${{ runner.temp }}/uv-lock
+      # Each run rebuilds the lock from main and force-pushes it to the same
+      # branch, so an open refresh pull request is updated in place instead of
+      # being joined by a second one. When main's uv.lock already matches a
+      # fresh refresh, an open refresh pull request has nothing left to change,
+      # so it is closed and its branch deleted. `--head` matches a branch of
+      # that name in any repository, so `--app github-actions` keeps a fork's
+      # pull request from counting as this workflow's.
+      - name: Open, update, or close the refresh pull request
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git diff --quiet -- uv.lock && exit 0
+          cp "$RUNNER_TEMP/uv-lock/uv.lock" uv.lock
+          pr=$(gh pr list --head refresh-lock --app github-actions --state open \
+            --json number --jq '.[0].number // empty')
           gh auth setup-git
-          branch="lock-refresh/$(date -u +%Y-%m-%d)"
-          git switch -c "$branch"
+          if git diff --quiet -- uv.lock; then
+            if [ -n "$pr" ]; then
+              gh pr close "$pr" --comment "main's uv.lock already matches a fresh refresh."
+              # The branch can already be gone, e.g., deleted by hand.
+              git ls-remote --exit-code --heads origin refresh-lock >/dev/null &&
+                git push origin --delete refresh-lock
+            fi
+            exit 0
+          fi
+          git switch -c refresh-lock
           git -c user.name="github-actions[bot]" \
             -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -m "Refresh uv.lock" -- uv.lock
-          git push origin "$branch"
-          gh pr create --head "$branch" --title "Refresh uv.lock" \
-            --body "Monthly uv lock --upgrade. Close and reopen this pull request to run CI."
+          git push --force origin refresh-lock
+          [ -z "$pr" ] || exit 0
+          gh pr create --head refresh-lock --title "Refresh uv.lock" \
+            --body "Monthly uv lock --upgrade. CI waits until someone with write access approves this pull request's workflow runs. If uv.lock conflicts with main, run this workflow again to rebuild the pull request from main."
 ```
 
-**Starting CI on the refresh pull request.** GitHub does not start workflow
-runs from events made with a run's own `GITHUB_TOKEN`, to prevent loops. So the
-pull request opens with no checks, and a ruleset that requires them blocks the
-merge. That fails safe. Close and reopen the pull request (or open it as a
-draft and mark it ready for review), and your action starts CI. This adds no
+**Starting CI on the refresh pull request.** When a workflow opens or updates
+a pull request with its `GITHUB_TOKEN`, GitHub creates the pull request's CI
+runs but holds them until someone with write access selects
+**Approve workflows to run** in the merge box. Each update, such as a later
+refresh's force-push, holds a new set. Until they pass, a ruleset that
+requires the checks blocks the merge, which fails safe. Approve the runs
+instead of closing and reopening the pull request, because closing ends the
+held runs as failures (the reopen then starts new ones). This adds no
 credential, and the open pull request is its own reminder.
 
 To have CI start by itself, open the pull request with a GitHub App token,
@@ -535,7 +581,7 @@ that runs uv. A personal access token also works, but it acts as
 you and expires.
 
 **The reminder issue workflow.** It opens an issue that asks a maintainer to
-run the refresh, as titiler-covjson does. It needs only `issues: write`, and CI
+run the refresh. It needs only `issues: write`, and CI
 starts normally, because a person opens the pull request. The refresh then
 runs with that person's uv, which is how titiler-covjson's lock lost its format
 revision, so set `required-version` too (trap 4):
@@ -663,10 +709,10 @@ uv / Dependabot:
 - uv resolution docs: <https://docs.astral.sh/uv/reference/settings/#resolution>
 - uv `UV_RESOLUTION` environment variable: <https://docs.astral.sh/uv/reference/environment/#uv_resolution>
 - Astral Dependabot guide: <https://docs.astral.sh/uv/guides/integration/dependabot/>
-- dependabot-core#12162 (uv `lockfile-only` support), #14073 (stale indirect
-  dependencies)
+- dependabot-core#12162 (uv `lockfile-only` support), #16686 (`lockfile-only`
+  updates for indirect dependencies)
 - uv `exclude-newer` setting: <https://docs.astral.sh/uv/reference/settings/#exclude-newer>
-- GitHub, why `GITHUB_TOKEN` events do not start workflows: <https://docs.github.com/en/actions/using-workflows/triggering-a-workflow#triggering-a-workflow-from-a-workflow>
+- GitHub, which `GITHUB_TOKEN` events start workflow runs, and the approval a workflow's pull request needs: <https://docs.github.com/en/actions/concepts/security/github_token#when-github_token-triggers-workflow-runs>
 - peter-evans/create-pull-request, the workarounds for running CI on a bot's pull request: <https://github.com/peter-evans/create-pull-request/blob/main/docs/concepts-guidelines.md#triggering-further-workflow-runs>
 
 The Python practice (established but scattered, and this skill distills it):
