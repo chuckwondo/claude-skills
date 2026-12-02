@@ -49,6 +49,7 @@ the Python floor.
       - uses: actions/checkout@<sha>
       - uses: astral-sh/setup-uv@<sha>
         with:
+          version: latest-known
           python-version: ${{ matrix.python-version }}
           enable-cache: true
           # Namespace the cache per resolution so the highest and lowest-direct
@@ -245,14 +246,17 @@ required-version = ">=0.12.22"
 ```
 
 An older uv then stops with "Required uv version `>=0.12.22` does not match the
-running version". setup-uv reads this setting, and for a minimum like this one
-it still installs the latest uv. Any other uv that locks the project must meet
+running version". Give each setup-uv step `version: latest-known`, as this
+file's workflows do. It installs the newest uv whose checksums the pinned
+setup-uv release bundles, so CI's uv changes only when Dependabot bumps
+setup-uv, after its cooldown. Any other uv that runs on the project must meet
 the minimum too, or it fails:
 
 - Dependabot's built-in uv, set by the `uv==` line in dependabot-core's
   `uv/helpers/requirements.txt` (0.13.5 in October 2026)
 - a uv with a fixed version, such as the one the pre-commit `uv-lock` hook's
   `rev` selects
+- the uv a Dockerfile copies in, because `uv sync` checks the minimum too
 
 For a revision-3 lock, require `">=0.8.4"`, and re-lock with a uv that still
 writes 3, e.g., `uvx --from uv==0.12.21 uv lock`, so a floor change does not
@@ -384,8 +388,9 @@ need approval).
 
 GitHub deletes workflow logs after 90 days by default (an expired log returns
 HTTP 410). To find out what an old job tested, replay its steps with the uv
-version it would have used. If `setup-uv` was unpinned, that is the uv release
-current on that date.
+version it would have used. With `version: latest-known`, that is the newest
+uv the job's setup-uv release bundles. If `setup-uv` was unpinned, it is the
+uv release current on that date.
 
 ## The policy layer
 
@@ -549,6 +554,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@<sha>
+        with:
+          version: latest-known
       # The 7-day cooldown comes from [tool.uv] exclude-newer in pyproject.toml.
       - run: uv lock --upgrade --no-build
       - uses: actions/upload-artifact@<sha>
@@ -651,6 +658,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@<sha>
+        with:
+          version: latest-known
       # Skip while a reminder is open, so reminders do not stack up.
       - id: open
         env:

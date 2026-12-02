@@ -36,6 +36,8 @@ jobs:
           persist-credentials: false
       - name: Set up uv
         uses: astral-sh/setup-uv@{SHA} # {TAG}
+        with:
+          version: latest-known
       - name: Check tag matches project version
         env:
           # Tag names are attacker-influenced; pass via env, never inline.

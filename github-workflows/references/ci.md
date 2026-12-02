@@ -170,6 +170,7 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@{SHA} # {TAG}
         with:
+          version: latest-known
           enable-cache: true
       - name: Install dependencies
         run: uv sync --locked --quiet
@@ -201,6 +202,7 @@ jobs:
       - name: Set up uv and Python ${{ matrix.python-version }}
         uses: astral-sh/setup-uv@{SHA} # {TAG}
         with:
+          version: latest-known
           python-version: ${{ matrix.python-version }}
           enable-cache: true
       - name: Install dependencies
@@ -224,6 +226,7 @@ jobs:
       - name: Set up uv and Python ${{ matrix.python-version }}
         uses: astral-sh/setup-uv@{SHA} # {TAG}
         with:
+          version: latest-known
           python-version: ${{ matrix.python-version }}
           enable-cache: true
       - name: Install dependencies
@@ -253,6 +256,12 @@ jobs:
   CPython, and `enable-cache: true` caches the uv cache directory keyed on
   the lockfile -- no separate `actions/setup-python` or `actions/cache`
   steps are needed.
+- `version: latest-known` installs the newest uv whose checksums the pinned
+  setup-uv release bundles, so uv changes only when Dependabot bumps
+  setup-uv, after its cooldown, and rerunning an old job installs the same
+  uv. Without it, setup-uv installs the newest uv on the day the job runs.
+  It needs setup-uv v10.0.0 or later, because an older release fails with
+  "No version found for latest-known".
 - `fail-fast: false` keeps the other matrix legs running when one Python
   version fails, which is the information the user actually wants from a
   matrix.
@@ -305,6 +314,7 @@ summary page, both keyless:
       - name: Set up uv and Python ${{ fromJSON(needs.config.outputs.python-versions)[0] }}
         uses: astral-sh/setup-uv@{SHA} # {TAG}
         with:
+          version: latest-known
           python-version: ${{ fromJSON(needs.config.outputs.python-versions)[0] }}
           enable-cache: true
       - name: Install dependencies
