@@ -31,6 +31,12 @@ substitute the commands.
   rewrite files locally so the developer commits clean code; in CI the same
   hooks run under `prek` and exit non-zero when they *would* change a file, so
   CI fails on unformatted/unlinted code with no separate read-only step.
+  Both are `repo: local` hooks that run the dev group's ruff
+  (`uv add --dev ruff`) through `uv run --frozen`. A `ruff-pre-commit` hook
+  would bring a second ruff, whose `rev` Dependabot's uv updates never move,
+  and two ruff versions can disagree about the same code, so whether the tree
+  passes would depend on which one ran. `--force-exclude` keeps ruff's
+  `exclude` setting in force for the files prek passes by name.
 - **Do not put mypy or pytest here.** Both are version-dependent: a single
   local Python can pass while CI's matrix fails (the classic trap -- a
   `python_full_version`-gated dependency like numpy ships different type stubs
@@ -169,13 +175,22 @@ repos:
       - id: mixed-line-ending
       - id: trailing-whitespace
 
-  # Python lint + format -- mirrors the CI ruff steps (auto-fixes locally)
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.17
+  # Python lint + format (auto-fixes locally) with the dev group's ruff, so
+  # uv.lock is the only place a ruff version exists.
+  - repo: local
     hooks:
       - id: ruff-check
-        args: [--fix]
+        name: ruff check
+        entry: uv run --frozen ruff check --force-exclude --fix
+        language: system
+        types_or: [python, pyi, jupyter]
+        require_serial: true
       - id: ruff-format
+        name: ruff format
+        entry: uv run --frozen ruff format --force-exclude
+        language: system
+        types_or: [python, pyi, jupyter]
+        require_serial: true
 
   # Keep uv.lock in sync with pyproject.toml (uv projects only). It runs the
   # developer's own uv, which [tool.uv] required-version already governs.
