@@ -448,8 +448,8 @@ gh api repos/<owner>/<repo>/actions/permissions/workflow \
 
 The pull request workflow is the default, because it fixes how the refresh
 runs (the latest uv, always with `--no-build`), and the maintainer only
-reopens, reviews, and merges. The reminder issue workflow leaves the refresh to
-a person's machine and memory.
+approves its CI runs, reviews, and merges. The reminder issue workflow leaves
+the refresh to a person's machine and memory.
 
 **The pull request workflow.** It runs monthly on `main`, keeps one refresh
 pull request open while the lock differs from main's, and closes it once main
@@ -548,14 +548,17 @@ jobs:
           git push --force origin refresh-lock
           [ -z "$pr" ] || exit 0
           gh pr create --head refresh-lock --title "Refresh uv.lock" \
-            --body "Monthly uv lock --upgrade. Close and reopen this pull request to run CI. If uv.lock conflicts with main, run this workflow again to rebuild the pull request from main."
+            --body "Monthly uv lock --upgrade. CI waits until someone with write access approves this pull request's workflow runs. If uv.lock conflicts with main, run this workflow again to rebuild the pull request from main."
 ```
 
-**Starting CI on the refresh pull request.** GitHub does not start workflow
-runs from events made with a run's own `GITHUB_TOKEN`, to prevent loops. So the
-pull request opens with no checks, and a ruleset that requires them blocks the
-merge. That fails safe. Close and reopen the pull request (or open it as a
-draft and mark it ready for review), and your action starts CI. This adds no
+**Starting CI on the refresh pull request.** When a workflow opens or updates
+a pull request with its `GITHUB_TOKEN`, GitHub creates the pull request's CI
+runs but holds them until someone with write access selects
+**Approve workflows to run** in the merge box. Each update, such as a later
+refresh's force-push, holds a new set. Until they pass, a ruleset that
+requires the checks blocks the merge, which fails safe. Approve the runs
+instead of closing and reopening the pull request, because closing ends the
+held runs as failures (the reopen then starts new ones). This adds no
 credential, and the open pull request is its own reminder.
 
 To have CI start by itself, open the pull request with a GitHub App token,
@@ -697,7 +700,7 @@ uv / Dependabot:
 - dependabot-core#12162 (uv `lockfile-only` support), #14073 (stale indirect
   dependencies)
 - uv `exclude-newer` setting: <https://docs.astral.sh/uv/reference/settings/#exclude-newer>
-- GitHub, why `GITHUB_TOKEN` events do not start workflows: <https://docs.github.com/en/actions/using-workflows/triggering-a-workflow#triggering-a-workflow-from-a-workflow>
+- GitHub, which `GITHUB_TOKEN` events start workflow runs, and the approval a workflow's pull request needs: <https://docs.github.com/en/actions/concepts/security/github_token#when-github_token-triggers-workflow-runs>
 - peter-evans/create-pull-request, the workarounds for running CI on a bot's pull request: <https://github.com/peter-evans/create-pull-request/blob/main/docs/concepts-guidelines.md#triggering-further-workflow-runs>
 
 The Python practice (established but scattered, and this skill distills it):
