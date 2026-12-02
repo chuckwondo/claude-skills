@@ -228,18 +228,23 @@ Keeping indirect dependencies fresh is the scheduled lock refresh's job (see The
 policy layer), not your floor PR's.
 
 The uv release matters too. `uv.lock` records the format `revision` of the uv
-that wrote it. uv 0.13 is the first release that writes `revision = 5`. An
-older uv still reads that lock, but it writes 3 or lower whenever it re-locks.
-titiler-covjson's lock refresh, run with an older uv, turned 5 into 3 along
-with the version updates. Require the first release that writes your lock's
-revision:
+that wrote it. uv 0.12.22 is the first release that writes `revision = 5`, and
+0.8.4 the first that writes 3. An older uv still reads a newer lock, but it
+writes its own revision whenever it re-locks. titiler-covjson's lock refresh,
+run with an older uv, turned 5 into 3 along with the version updates. A newer
+uv moves it the other way. It leaves an unchanged revision-3 lock alone, but
+its first re-lock after a change, such as a lowered floor, writes
+`revision = 5`.
+
+Keep the revision the lock has, and require the first release that writes it.
+For a revision-5 lock:
 
 ```toml
 [tool.uv]
-required-version = ">=0.13"
+required-version = ">=0.12.22"
 ```
 
-An older uv then stops with "Required uv version `>=0.13` does not match the
+An older uv then stops with "Required uv version `>=0.12.22` does not match the
 running version". setup-uv reads this setting, and for a minimum like this one
 it still installs the latest uv. Any other uv that locks the project must meet
 the minimum too, or it fails:
@@ -249,9 +254,18 @@ the minimum too, or it fails:
 - a uv with a fixed version, such as the one the pre-commit `uv-lock` hook's
   `rev` selects
 
+For a revision-3 lock, require `">=0.8.4"`, and re-lock with a uv that still
+writes 3, e.g., `uvx --from uv==0.12.21 uv lock`, so a floor change does not
+move the lock to 5. Moving to a newer revision raises the uv every contributor
+needs, so propose it as its own change for the maintainers to decide, never as
+a side effect of a floor change.
+
 To find the release that introduced a revision, compare `const REVISION` in
 astral-sh/uv's `crates/uv-lock/src/lock/mod.rs` (`crates/uv-resolver/` before
-0.13) across release tags.
+0.12.16) across release tags. Then confirm it by locking with that release and
+the one before it, deleting `uv.lock` before each run, e.g.,
+`uvx --from uv==0.12.21 uv lock` writes `revision = 3`, and `uv==0.12.22`
+writes 5.
 
 ### 5. A bare `uv run` undoes the floors
 
