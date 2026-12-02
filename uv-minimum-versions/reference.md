@@ -451,8 +451,9 @@ runs (the latest uv, always with `--no-build`), and the maintainer only
 reopens, reviews, and merges. The reminder issue workflow leaves the refresh to
 a person's machine and memory.
 
-**The pull request workflow.** It runs monthly and opens a pull request when
-the lock changes. Only the lock job runs uv, and it holds only read access (the
+**The pull request workflow.** It runs monthly on `main`, keeps one refresh
+pull request open while the lock differs from main's, and closes it once main
+has caught up. Only the lock job runs uv, and it holds only read access (the
 comment on that job says why). Without the setting,
 `gh pr create` fails after the branch is already pushed, leaving a stray
 branch:
@@ -467,6 +468,12 @@ on:
 
 permissions: {}
 
+# One refresh at a time, so a dispatch that overlaps the monthly run waits
+# for it instead of racing it to push the branch and open the pull request.
+concurrency:
+  group: refresh-lock
+  cancel-in-progress: false
+
 jobs:
   # This job runs `uv lock --upgrade`, which picks the newest allowed version of
   # every dependency and writes uv.lock. --no-build keeps uv from running any
@@ -476,6 +483,8 @@ jobs:
   # here can reach the write token. Steps within one job share a runner, so code
   # from an earlier step could reach a token scoped to a later one.
   lock:
+    # Only main is refreshed. A dispatch from another branch skips both jobs.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -508,21 +517,38 @@ jobs:
         with:
           name: uv-lock
           path: ${{ runner.temp }}/uv-lock
-      - name: Open a pull request if the lock changed
+      # Each run rebuilds the lock from main and force-pushes it to the same
+      # branch, so an open refresh pull request is updated in place instead of
+      # being joined by a second one. When main's uv.lock already matches a
+      # fresh refresh, an open refresh pull request has nothing left to change,
+      # so it is closed and its branch deleted. `--head` matches a branch of
+      # that name in any repository, so `--app github-actions` keeps a fork's
+      # pull request from counting as this workflow's.
+      - name: Open, update, or close the refresh pull request
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp "$RUNNER_TEMP/uv-lock/uv.lock" uv.lock
-          git diff --quiet -- uv.lock && exit 0
+          pr=$(gh pr list --head refresh-lock --app github-actions --state open \
+            --json number --jq '.[0].number // empty')
           gh auth setup-git
-          branch="lock-refresh/$(date -u +%Y-%m-%d)"
-          git switch -c "$branch"
+          if git diff --quiet -- uv.lock; then
+            if [ -n "$pr" ]; then
+              gh pr close "$pr" --comment "main's uv.lock already matches a fresh refresh."
+              # The branch can already be gone, e.g., deleted by hand.
+              git ls-remote --exit-code --heads origin refresh-lock >/dev/null &&
+                git push origin --delete refresh-lock
+            fi
+            exit 0
+          fi
+          git switch -c refresh-lock
           git -c user.name="github-actions[bot]" \
             -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -m "Refresh uv.lock" -- uv.lock
-          git push origin "$branch"
-          gh pr create --head "$branch" --title "Refresh uv.lock" \
-            --body "Monthly uv lock --upgrade. Close and reopen this pull request to run CI."
+          git push --force origin refresh-lock
+          [ -z "$pr" ] || exit 0
+          gh pr create --head refresh-lock --title "Refresh uv.lock" \
+            --body "Monthly uv lock --upgrade. Close and reopen this pull request to run CI. If uv.lock conflicts with main, run this workflow again to rebuild the pull request from main."
 ```
 
 **Starting CI on the refresh pull request.** GitHub does not start workflow
