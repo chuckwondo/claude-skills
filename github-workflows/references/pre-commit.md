@@ -105,10 +105,11 @@ after writing by running the pin script (see "Updating the pins"). If a team
 explicitly prefers tag pins for simpler maintenance, that is a defensible
 downgrade -- say so rather than leaving it implicit.
 
-**There is no Dependabot ecosystem for pre-commit hooks**, so unlike the
-workflow SHAs (which Dependabot bumps), these are maintained by hand. That is
-what the pin script and the autoupdate cycle below are for -- tell the user the
-pins will silently rot otherwise.
+Dependabot keeps these pins current, as it does the workflow SHAs, once
+`.github/dependabot.yml` has a `pre-commit` entry (see
+`references/security.md`). It moves each SHA to a newer tag's commit and
+rewrites the `# tag` comment to match. The pin script still does the first
+pinning, and "Updating the pins" covers an update by hand.
 
 ## Updating the pins
 

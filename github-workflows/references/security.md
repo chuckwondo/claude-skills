@@ -194,6 +194,10 @@ updates:
   (`FROM ghcr.io/astral-sh/uv:<version>@sha256:<digest> AS uv`, then
   `COPY --from=uv /uv /uvx /bin/`) rather than copying from the image
   directly, which Dependabot never updates.
+- If the repo has a `.pre-commit-config.yaml`, add a `pre-commit` entry
+  shaped like the `github-actions` one. Dependabot updates a hook pinned by
+  SHA with a `# tag` comment the same way, and it skips `repo: local` and
+  `repo: builtin` hooks, which do not have a `rev`.
 - Grouping reduces PR noise; one grouped PR per week is reviewable, fifteen
   individual ones get rubber-stamped.
 - `cooldown` delays update PRs until a release is `default-days` old, blunting
