@@ -47,9 +47,11 @@ cheap.
   actionlint, zizmor, gitleaks, lockfile sync, and file hygiene live in
   `.pre-commit-config.yaml`; the `checks` job runs them with
   `prek run --all-files`. Do not also add them as separate CI steps -- that
-  re-states the list in two places. The one exception is zizmor, which the
-  `checks` job runs again in its own step with `GH_TOKEN`, so its online
-  audits run without handing the token to every hook. A modify-on-fix hook (ruff `--fix`, the
+  re-states the list in two places. The exceptions are two steps that each run
+  one hook: zizmor again with `GH_TOKEN`, so its online audits run without
+  handing the token to every hook, and `gitleaks-history`, which scans every
+  commit for secrets because the commit hook scans only staged changes. A
+  modify-on-fix hook (ruff `--fix`, the
   formatter) exits non-zero when it changes a file, so the `checks` job fails
   CI on unformatted/unlinted code with no extra `--check` step. mypy and
   pytest are NOT pre-commit hooks (version-dependent) -- they get the matrixed
@@ -152,6 +154,8 @@ jobs:
         uses: actions/checkout@{SHA} # {TAG}
         with:
           persist-credentials: false
+          # Every commit, for the gitleaks-history hook.
+          fetch-depth: 0
       - name: Set up uv
         uses: astral-sh/setup-uv@{SHA} # {TAG}
         with:
@@ -167,6 +171,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: uv run --quiet prek run zizmor --all-files
+      - name: Scan every commit for secrets
+        run: uv run --quiet prek run --hook-stage manual gitleaks-history --all-files
 
   typecheck:
     needs: config
