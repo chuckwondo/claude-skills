@@ -36,7 +36,11 @@ stock `pre-commit`, the identical file works -- just substitute the commands.
   `uv run pytest`. Keeping them out also means the CI `prek` run does not
   redundantly re-run them.
 - **uv-lock only for uv projects.** The `uv-lock` hook keeps `uv.lock` in sync
-  with `pyproject.toml`. For a `requirements.txt`/pip project, remove it.
+  with `pyproject.toml`. It is a `repo: local` hook that runs the developer's
+  own uv. A hook from astral-sh/uv-pre-commit pins a uv of its own, which falls
+  behind the project's `[tool.uv] required-version` and then fails every commit
+  that touches `pyproject.toml`. For a `requirements.txt`/pip project, remove
+  it.
 - **Workflow hooks pull their weight here.** `actionlint` and `zizmor` are the
   same validators this skill runs by hand; as hooks they keep
   `.github/workflows/` clean on every commit, not just at generation time.
@@ -154,11 +158,16 @@ repos:
         args: [--fix]
       - id: ruff-format
 
-  # Keep uv.lock in sync with pyproject.toml (uv projects only)
-  - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0.11.21
+  # Keep uv.lock in sync with pyproject.toml (uv projects only). It runs the
+  # developer's own uv, which [tool.uv] required-version already governs.
+  - repo: local
     hooks:
       - id: uv-lock
+        name: uv-lock
+        entry: uv lock
+        language: system
+        files: ^(uv\.lock|pyproject\.toml|uv\.toml)$
+        pass_filenames: false
 
   # Schema-validate pyproject.toml (beyond TOML syntax)
   - repo: https://github.com/abravalheri/validate-pyproject
