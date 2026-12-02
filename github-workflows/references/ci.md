@@ -47,7 +47,9 @@ cheap.
   actionlint, zizmor, gitleaks, lockfile sync, and file hygiene live in
   `.pre-commit-config.yaml`; the `checks` job runs them with
   `prek run --all-files`. Do not also add them as separate CI steps -- that
-  re-states the list in two places. A modify-on-fix hook (ruff `--fix`, the
+  re-states the list in two places. The one exception is zizmor, which the
+  `checks` job runs again in its own step with `GH_TOKEN`, so its online
+  audits run without handing the token to every hook. A modify-on-fix hook (ruff `--fix`, the
   formatter) exits non-zero when it changes a file, so the `checks` job fails
   CI on unformatted/unlinted code with no extra `--check` step. mypy and
   pytest are NOT pre-commit hooks (version-dependent) -- they get the matrixed
@@ -130,6 +132,13 @@ jobs:
         run: uv sync --locked --quiet
       - name: Run pre-commit hooks (prek)
         run: uv run --quiet prek run --all-files --show-diff-on-failure
+      # Without a token, zizmor runs offline and skips the audits that query
+      # GitHub (e.g., known-vulnerable-actions, impostor-commit). Only this
+      # step gets the token, because the step above runs every hook.
+      - name: Audit the workflows with zizmor's online checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: uv run --quiet prek run zizmor --all-files
 
   typecheck:
     needs: config
