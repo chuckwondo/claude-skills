@@ -236,8 +236,11 @@ is harmless in CI, where the runner is thrown away. Locally, run the floors in a
 throwaway copy so you never commit that lock.
 
 An older uv also changes the lock whenever it re-locks, because it writes its
-own, older format revision. Require a minimum uv with
-`[tool.uv] required-version` (`reference.md`, trap 4).
+own, older format revision. A newer uv does the same once anything changes,
+such as a floor. Re-lock with a uv that writes the revision the lock has, and
+require that revision's first release with `[tool.uv] required-version`
+(`reference.md`, trap 4). Raising the revision raises the uv every contributor
+needs, so it is a separate change for the maintainers to decide.
 
 ### 5. A bare `uv run` undoes the floors
 
