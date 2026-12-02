@@ -124,6 +124,20 @@ and only the `permission-*` inputs it needs), as titiler does
 (developmentseed/titiler#1407). That adds the App's private key as a
 long-lived secret, which the same-workflow form avoids.
 
+Release automation that bumps `version` must also update the project's entry
+in `uv.lock` (see Required one-time setup, step 3). For release-please, add it
+to `extra-files` in `release-please-config.json`, as titiler-cmr does:
+
+```json
+"extra-files": [
+  {
+    "type": "toml",
+    "path": "uv.lock",
+    "jsonpath": "$.package[?(@.name.value=='<project-name>')].version"
+  }
+]
+```
+
 ## Required one-time setup (tell the user)
 
 1. **PyPI**: project page -> Publishing -> "Add a new publisher" -> GitHub,
@@ -133,7 +147,11 @@ long-lived secret, which the same-workflow form avoids.
 2. **GitHub**: Settings -> Environments -> create `pypi`. Recommend adding
    required reviewers so a pushed tag cannot publish without a human
    approval, and restricting the environment to protected tags/branches.
-3. Tag with `git tag vX.Y.Z && git push origin vX.Y.Z`. Remind the user to
-   bump `version` in `pyproject.toml` and commit before tagging -- the
-   build job's version check fails the release on mismatch, so a stale
-   version is caught before anything reaches PyPI.
+3. Bump the version with `uv version --bump <major|minor|patch>`, commit,
+   then tag with `git tag vX.Y.Z && git push origin vX.Y.Z`. `uv version`
+   updates the project's entry in `uv.lock` along with `pyproject.toml`. A
+   hand edit of `pyproject.toml` leaves `uv.lock` behind, so CI's
+   `uv sync --locked` fails until someone re-locks (the `uv-lock` pre-commit
+   hook does, where hooks run). The build job's version check fails the
+   release when the tag does not match the version, so a stale version is
+   caught before anything reaches PyPI.
