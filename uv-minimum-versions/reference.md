@@ -62,6 +62,12 @@ the Python floor.
       - name: Install (lowest-direct floors)
         if: matrix.resolution == 'lowest-direct'
         run: uv sync
+      # The runner has a C compiler, so the install above builds a floor that
+      # ships no wheel for this Python, and the job passes. Refusing source
+      # builds checks that every floor installs from a wheel (principle (b)).
+      - name: Check every floor installs from a wheel
+        if: matrix.resolution == 'lowest-direct'
+        run: uv sync --frozen --no-build
       # Log the tested versions. This job's lock is never committed.
       - name: List the locked direct dependency versions
         if: matrix.resolution == 'lowest-direct'
@@ -81,6 +87,18 @@ Notes:
   from the lock, and pytest's header line shows the installed pytest as a
   cross-check. Check both on the first run. If they show the newest releases,
   the job is not testing the floors.
+- **The wheel gate.** `uv sync --frozen --no-build` reinstalls from the
+  lowest-direct lock that the install step wrote, and refuses any dependency
+  without a wheel, even one the install step already built. The project itself
+  still installs from source. Never put `--no-build` on the install step
+  instead. uv then resolves around a wheelless floor to the lowest release that
+  has a wheel, so the job tests a version above the declared floor and passes.
+  With `cftime>=1.5` on Python 3.11, it picks 1.6.2.
+- **A dependency that never ships wheels** (a pure-Python sdist such as docopt
+  0.6.2) fails the gate, and uv has no flag that lets one package build under
+  `--no-build`, because `--no-build-package` forbids building too. Leave the
+  gate out of such a project, and check principle (b) with the wheel probe
+  (Probes).
 - **Both resolutions block.** The floor job is the point, so do not make it
   `continue-on-error`.
 - **The matrix `include` idiom.** With `resolution: [highest]` as the only axis

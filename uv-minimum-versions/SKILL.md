@@ -115,17 +115,23 @@ passes*? The first is legitimate. The second is the anti-pattern in point 3.
 1. **Baseline.** In a throwaway copy of the project (the sync rewrites
    `uv.lock`), export `UV_RESOLUTION=lowest-direct` and `UV_PYTHON` set to your
    Python floor, so every uv command keeps both (trap 5). Then sync and run your
-   tests. Check the installed versions with `uv tree --frozen --depth 1` before
+   tests, and run `uv sync --frozen --no-build`, which fails on any floor
+   without a wheel. Your compiler builds one from source, so the tests alone
+   pass. Check the installed versions with `uv tree --frozen --depth 1` before
    you trust the result. If the tests pass, the current floors hold. If they
    fail, a floor is too low, a floor does not ship a wheel, or the code relies
    on a newer release (trap 6). This is often the first time the declared floors
    have ever been tested.
 2. **Decide each floor.** For every runtime dependency, find the lowest version
-   satisfying (a) and (b). Lower the arbitrary ones, keep the deliberate ones,
-   and write a one-line rationale for each in `pyproject.toml`. Also check what
-   the floor release itself depends on, because dependencies can change between
-   releases (`reference.md`, Probes). Watch the traps, because several floors
-   that *look* lowerable are not.
+   satisfying (a) and (b). A dependency without a floor resolves to its oldest
+   release (numpy 1.3.0, which fails to build). To seed one, delete the copy's
+   `uv.lock` and run `uv lock --no-build`. It picks each dependency's lowest
+   release with a wheel for your Python floor, a candidate for (b) that still
+   needs checking against (a). Lower the arbitrary floors, keep the deliberate
+   ones, and write a one-line rationale for each in `pyproject.toml`. Also check
+   what the floor release itself depends on, because dependencies can change
+   between releases (`reference.md`, Probes). Watch the traps, because several
+   floors that *look* lowerable are not.
 3. **Iterate until it passes.** Delete the copy's `uv.lock` and re-run the sync
    and tests after each change. Otherwise uv keeps any locked version that still
    fits, and a lowered floor seems to change nothing. For each failure, either
@@ -283,10 +289,11 @@ install. Raising a dev tool's floor costs users nothing.
   declarations. Use `lowest-direct`, which tests the contract you actually make
   (your direct floors) while letting indirect dependencies resolve to their
   newest releases.
-- **Trusting a *local* lowest-direct pass.** Your machine may have silently
-  built a wheelless package from source (you have a compiler). A clean CI runner
-  will not, and neither will many of your users. Believe the CI job, not your
-  laptop.
+- **Trusting a lowest-direct pass on the wheel question.** Your machine and
+  GitHub's Ubuntu runner both have a C compiler, so both build a wheelless floor
+  from source and pass. Many of your users have no compiler. Only
+  `uv sync --frozen --no-build` after the install checks principle (b), and the
+  floor job's recipe runs it (`reference.md`, The CI recipe).
 - **Trusting a passing floor job without checking its versions.** If it tested
   the newest releases, it passes whatever the floors are (trap 5). Check the
   logged versions on its first run and whenever its steps change.
@@ -330,8 +337,8 @@ dependencies fresh).
 
 Both jobs block. The floor job exists to fail when a floor is wrong, and it can
 do that only if every uv command in it runs at the floors, which job-level
-`UV_RESOLUTION` ensures (trap 5). It also logs the versions it tested. Prove it
-can fail with procedure step 4.
+`UV_RESOLUTION` ensures (trap 5). It also logs the versions it tested, and
+refuses a floor without a wheel. Prove it can fail with procedure step 4.
 
 For branch protection, require one stable **aggregator check** (a job that
 `needs:` the matrix job and fails if any of its jobs failed), not each job the
