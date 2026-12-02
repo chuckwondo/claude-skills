@@ -57,6 +57,10 @@ cheap.
 - **Locked sync**: use `--locked` only when `uv.lock` is committed.
 - **Coverage**: if the project configures pytest-cov, keep its flags; do not
   add coverage reporting the project has not asked for.
+- **One required check**: `required-checks` needs every other job, so it is
+  the only check a ruleset requires. Add each new job to its `needs:`. A job
+  there must not have its own `if:`, because a job skipped on purpose fails
+  the aggregator.
 
 ## Template
 
@@ -185,6 +189,21 @@ jobs:
         run: uv sync --locked --quiet
       - name: Run tests (pytest)
         run: uv run --quiet pytest
+
+  # The one check a ruleset requires. Matrix job names such as `test (3.12)`
+  # change with the supported Pythons, so a ruleset cannot list them. GitHub
+  # counts a skipped job as a success, so this job runs always() and fails
+  # unless every job it needs succeeded.
+  required-checks:
+    name: Required checks
+    if: always()
+    needs: [config, checks, typecheck, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail unless every job succeeded
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        run: exit 1
 ```
 
 ## Notes
@@ -254,6 +273,8 @@ summary page, both keyless:
       - name: Write coverage summary to the job summary
         run: uv run --quiet coverage report --format=markdown --show-missing >> "$GITHUB_STEP_SUMMARY"
 ```
+
+Add `coverage` to the `needs:` of `required-checks` too.
 
 Other keyless publish targets, in increasing persistence -- add on request:
 
