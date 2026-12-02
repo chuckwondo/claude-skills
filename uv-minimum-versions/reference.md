@@ -501,13 +501,18 @@ jobs:
       - uses: actions/checkout@<sha>
         with:
           persist-credentials: false
+      # Unpack outside the checkout and copy in only uv.lock, so a tampered
+      # artifact cannot plant other files (e.g., .git/config) where git runs
+      # with the write token.
       - uses: actions/download-artifact@<sha>
         with:
           name: uv-lock
+          path: ${{ runner.temp }}/uv-lock
       - name: Open a pull request if the lock changed
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          cp "$RUNNER_TEMP/uv-lock/uv.lock" uv.lock
           git diff --quiet -- uv.lock && exit 0
           gh auth setup-git
           branch="lock-refresh/$(date -u +%Y-%m-%d)"
