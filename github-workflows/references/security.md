@@ -173,6 +173,18 @@ updates:
   pinning maintainable rather than a one-time gesture.
 - The `uv` ecosystem updates `uv.lock` and `pyproject.toml`. If the project
   uses `requirements.txt` instead, use `pip` as the ecosystem.
+- If the repo has a `Dockerfile` or `Containerfile`, add a `docker` entry
+  shaped like the `github-actions` one, with `directory` set to the folder
+  that contains it. Pin each `FROM` image by tag and digest
+  (`image:<tag>@sha256:<digest>`), and Dependabot updates both together, as
+  it keeps action SHAs current. Its cooldown applies only to Docker Hub
+  images. For an image from another registry, such as `ghcr.io`, Dependabot
+  logs "skipping cooldown" and proposes the newest image right away
+  (dependabot/dependabot-core#16761). Dependabot also reads only `FROM` lines
+  (dependabot/dependabot-core#5103), so bring uv in through a stage
+  (`FROM ghcr.io/astral-sh/uv:<version>@sha256:<digest> AS uv`, then
+  `COPY --from=uv /uv /uvx /bin/`) rather than copying from the image
+  directly, which Dependabot never updates.
 - Grouping reduces PR noise; one grouped PR per week is reviewable, fifteen
   individual ones get rubber-stamped.
 - `cooldown` delays update PRs until a release is `default-days` old, blunting
