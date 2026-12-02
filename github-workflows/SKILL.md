@@ -35,7 +35,10 @@ not copied verbatim:
   the user a diff and getting confirmation.
 - Whether the repo is public or private (`gh repo view --json visibility`) --
   dependency review and CodeQL require GitHub Advanced Security on private
-  repos, so flag that instead of generating workflows that will fail.
+  repos, so flag that instead of generating workflows that will fail. A
+  private repo on a free plan (personal or organization) also has no rulesets
+  or branch protection: `gh api repos/<owner>/<repo>/rulesets` returns HTTP 403
+  (Forbidden), "Upgrade to GitHub Pro or make this repository public".
 
 ## Step 2: Select workflows and read references
 
@@ -187,7 +190,10 @@ example:
   `main` that requires only the `Required checks` job, with GitHub Actions as
   its expected source (`integration_id` 15368 in the API), so a status that
   another integration sets cannot satisfy it. Do not require the matrix jobs,
-  whose names change with the supported Pythons.
+  whose names change with the supported Pythons. Where Step 1 found no
+  rulesets, say that no check can be required, and generate `required-checks`
+  anyway, because it becomes the check to require once the repo is public or
+  on a paid plan.
 - **Dependabot**: no settings needed for version updates via
   `.github/dependabot.yml`, but security updates are toggled in repo
   Settings -> Advanced Security.
