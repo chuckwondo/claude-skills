@@ -161,6 +161,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # If pyproject.toml sets [tool.uv] exclude-newer, keep this equal to it.
+    # uv applies that window when Dependabot runs `uv lock`, so a release that
+    # a shorter cooldown lets through fails the update job.
     cooldown:
       default-days: 7
     groups:

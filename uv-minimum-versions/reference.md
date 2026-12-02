@@ -408,7 +408,12 @@ updates:
 `lockfile-only` refreshes `uv.lock` but never touches `pyproject.toml`, so a
 floor rises only by a deliberate decision. Supported for the uv ecosystem per
 dependabot-core#12162. The cooldown holds back releases younger than 7 days, the
-same window the lock refresh uses. Under `lockfile-only`, Dependabot's version
+same window as `exclude-newer` (Keep indirect dependencies fresh). Keep the two
+equal. Dependabot runs `uv lock --upgrade-package <name>==<version>` in your
+project, so uv applies `exclude-newer` there too, and a release that a shorter
+cooldown lets through fails the update job instead of opening a pull request
+(dependabot-core#13816). Leaving `cooldown` out does not avoid this, because
+Dependabot then waits 3 days. Under `lockfile-only`, Dependabot's version
 updates leave two kinds of `uv.lock` entry stale:
 
 - Indirect dependencies, which the default `allow` excludes. Security updates
@@ -470,8 +475,11 @@ it is recorded all the same, and every later `uv lock --check` or
 `uv sync --locked` without the flag fails. In `pyproject.toml`, it gives every
 resolution in the project, the floor job's included, the same 7-day window as
 Dependabot's cooldown, so a malicious or broken release has a week to be
-caught. To adopt one newer release on purpose, override the window for that
-package in the same table, e.g.,
+caught. Dependabot's security updates skip its cooldown but not this window, so
+a fix younger than 7 days fails with uv's hint "`pkg` was filtered by
+`exclude-newer`", and in dependabot-core#16984 Dependabot did not retry it
+later. To adopt one newer release on purpose, such as a security fix, override
+the window for that package in the same table, e.g.,
 `exclude-newer-package = { pkg = "2026-10-15T00:00:00Z" }`. A command-line
 override breaks the lock check the same way.
 

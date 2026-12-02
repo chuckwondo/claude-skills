@@ -149,13 +149,13 @@ passes*? The first is legitimate. The second is the anti-pattern in point 3.
    cannot fail.
 5. **Stop the drift + record it.** Set Dependabot
    `versioning-strategy: lockfile-only` so it never rewrites floors. Set
-   `[tool.uv] exclude-newer = "7 days"` in `pyproject.toml`, so no resolution
-   adopts a release less than a week old (`reference.md`, Keep indirect
-   dependencies fresh). Schedule a monthly lock refresh so indirect
-   dependencies stay current, and record the policy in an ADR. A repository
-   setting picks which workflow runs the refresh. Read it, ask the developer
-   only if it is off, and set up the workflow that results (`reference.md`,
-   Choose how the refresh runs).
+   `[tool.uv] exclude-newer = "7 days"` in `pyproject.toml`, and the same 7-day
+   `cooldown` on Dependabot's uv entry, so no resolution adopts a release less
+   than a week old (`reference.md`, Keep indirect dependencies fresh). Schedule
+   a monthly lock refresh so indirect dependencies stay current, and record the
+   policy in an ADR. A repository setting picks which workflow runs the
+   refresh. Read it, ask the developer only if it is off, and set up the
+   workflow that results (`reference.md`, Choose how the refresh runs).
 
 ## The traps (the part folklore misses)
 
