@@ -77,8 +77,10 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request cancels its older run, but each push to main
+# gets its own group, so a merge never cancels the run of the merge before it.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: true
 
 jobs:

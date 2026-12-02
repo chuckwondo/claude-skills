@@ -117,11 +117,14 @@ cheap, and their absence is what security scanners flag first:
   until an Actions policy allows it (see "Labeler" in
   `references/hygiene.md`). Use plain `pull_request` and explain the
   trade-off if asked.
-- **`concurrency` groups** on CI-style workflows so superseded runs cancel:
+- **`concurrency` groups** on CI-style workflows, so a newer push to a pull
+  request cancels its older run. Group pushes to `main` by commit, because
+  GitHub cancels a run waiting in the same group too, and a merge whose run
+  was cancelled shows as failed:
 
   ```yaml
   concurrency:
-    group: ${{ github.workflow }}-${{ github.ref }}
+    group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
     cancel-in-progress: true
   ```
 
