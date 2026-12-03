@@ -180,6 +180,12 @@ updates:
 - The `github-actions` ecosystem understands SHA pins with tag comments
   (`@abc123 # v4.2.2`) and keeps both current -- this is what makes SHA
   pinning maintainable rather than a one-time gesture.
+- If the repo has composite actions under `.github/actions/`, replace the
+  `github-actions` entry's `directory: /` with
+  `directories: ["/", "/.github/actions/*"]`. For `/`, Dependabot scans only
+  `.github/workflows/` and a root `action.yml`, so without the second entry it
+  does not update the pins inside a composite action. Only `directories`
+  accepts the `*` wildcard.
 - The `uv` ecosystem updates `uv.lock` and `pyproject.toml`. If the project
   uses `requirements.txt` instead, use `pip` as the ecosystem.
 - If the repo has a `Dockerfile` or `Containerfile`, add a `docker` entry
