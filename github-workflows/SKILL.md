@@ -211,6 +211,20 @@ example:
   rulesets, say that no check can be required, and generate `required-checks`
   anyway, because it becomes the check to require once the repo is public or
   on a paid plan.
+- **Actions settings** (Settings -> Actions -> General): the templates'
+  `permissions:` blocks and SHA pins cover only the files this skill writes,
+  so have the repository enforce both for later workflows too. Under
+  "Workflow permissions", choose read access for `contents` and `packages`,
+  so a workflow without `permissions:` gets a read-only token. Under "Actions
+  permissions", turn on "Require actions to be pinned to a full-length commit
+  SHA", so a workflow that uses an action by tag fails. Turn it on only once
+  every existing workflow pins its actions.
+- **Push protection** (Settings -> Advanced Security -> Secret Protection):
+  turn it on, so GitHub rejects a push that contains a secret it recognizes.
+  The gitleaks hook runs only where a developer installed it, and CI's
+  history scan finds a secret only after the push, by which time a public
+  repository has already published it. Push protection is free on a public
+  repository, and a private one needs GitHub Secret Protection.
 - **Dependabot**: no settings needed for version updates via
   `.github/dependabot.yml`, but security updates are toggled in repo
   Settings -> Advanced Security.
