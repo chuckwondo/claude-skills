@@ -86,6 +86,20 @@ preserves the immutability guarantee. Tell the user the pins came from the
 skill's snapshot and that the Dependabot config (see
 `references/security.md`) will bump them to current releases.
 
+## Choosing a schedule's minute
+
+Templates with a `schedule` trigger give the minute as `{MINUTE}`. Derive it
+from the repository's `owner/repo` name:
+
+```bash
+printf %s owner/repo | cksum | awk '{print $1 % 50 + 5}'
+```
+
+GitHub delays scheduled runs at the start of each hour and under load drops
+some, so stay at least 5 minutes clear of it. A fixed minute in a template
+would put every repository built from it in the same minute, and the hash
+keeps each repository's minute stable when its workflows are regenerated.
+
 ## Security baseline (applies to every workflow)
 
 Apply all of these regardless of which workflow you are generating. They are

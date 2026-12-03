@@ -58,7 +58,7 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    - cron: "23 5 * * 1" # pick an arbitrary minute to avoid load spikes
+    - cron: "{MINUTE} 5 * * 1" # weekly, away from the top of the hour
 
 permissions:
   contents: read

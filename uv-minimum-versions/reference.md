@@ -512,6 +512,21 @@ runs (the latest uv, always with `--no-build`), and the maintainer only
 approves its CI runs, reviews, and merges. The reminder issue workflow leaves
 the refresh to a person's machine and memory.
 
+The pull request workflow and the reminder issue workflow both run at
+`<minute>` past the hour. Replace it with a minute from 5 to 54 derived from
+the repository's `owner/repo` name:
+
+```bash
+printf %s owner/repo | cksum | awk '{print $1 % 50 + 5}'
+```
+
+GitHub delays scheduled runs at the start of each hour and under load drops
+some, and a dropped run waits a month unless someone dispatches the workflow. A
+fixed minute would put every repository built from these templates in the same
+minute, and the hash keeps each repository's minute stable when the workflow is
+regenerated. GitHub also disables a public repository's scheduled workflow
+after 60 days without repository activity, until someone enables it again.
+
 **The pull request workflow.** It runs monthly on `main`, keeps one refresh
 pull request open while the lock differs from main's, and closes it once main
 has caught up. Only the lock job runs uv, and it holds only read access (the
@@ -524,7 +539,7 @@ name: Refresh uv.lock
 
 on:
   schedule:
-    - cron: "0 6 1 * *" # monthly
+    - cron: "<minute> 6 1 * *" # monthly, away from the top of the hour
   workflow_dispatch:
 
 permissions: {}
@@ -642,7 +657,7 @@ name: Lock refresh reminder
 
 on:
   schedule:
-    - cron: "0 6 1 * *" # monthly
+    - cron: "<minute> 6 1 * *" # monthly, away from the top of the hour
   workflow_dispatch:
 
 permissions: {}

@@ -16,7 +16,7 @@ name: Close stale issues and PRs
 
 on:
   schedule:
-    - cron: "37 2 * * *"
+    - cron: "{MINUTE} 2 * * *" # daily, away from the top of the hour
 
 permissions:
   contents: read
