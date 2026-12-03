@@ -298,6 +298,19 @@ source = ["src/<package>"]
 branch = true
 ```
 
+If the package ends exhaustive `match` statements with
+`case _: assert_never(...)`, also exclude that arm, because it never runs and
+coverage.py counts it as missed:
+
+```toml
+[tool.coverage.report]
+exclude_also = ['assert_never\(']
+```
+
+Excluding the `assert_never(` line drops its `case _:` line too. Do not
+exclude `case _:` itself, because that also hides wildcard arms that tests
+never reach.
+
 The baseline job -- text report in the log plus a markdown table on the run's
 summary page, both keyless:
 
