@@ -55,6 +55,9 @@ Only offer this when the repo demonstrably uses Conventional Commits
 (check `git log --oneline`) or the user asks. Enforcing a convention the
 team does not follow just makes CI red.
 
+When you add it, also add the Dependabot `commit-message` prefixes described
+in `references/security.md`, or Dependabot's own PRs fail it.
+
 `.github/workflows/pr-title.yml`:
 
 ```yaml
