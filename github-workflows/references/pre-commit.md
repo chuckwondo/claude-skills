@@ -284,13 +284,29 @@ prek run --hook-stage manual gitleaks-history --all-files  # scan every commit t
 
 `prek run --all-files` is the validation step: run it after writing the file
 and fix everything it reports, exactly as you would `actionlint`/`zizmor` for
-workflows. The first run often rewrites files (ruff format/fix, end-of-file,
-trailing whitespace) -- re-stage and re-run until clean. If `check-added-large-files`
-trips on a legitimately large committed file (e.g., a vendored fixture), raise
-its limit with `args: ["--maxkb=NNN"]` rather than deleting the hook. If
-`gitleaks-history` finds a secret in an old commit, revoke the secret, then
-commit the fingerprint it prints to `.gitleaksignore`, because the commit stays
-in the history.
+workflows.
+
+The first run often rewrites files (ruff format/fix, end-of-file, trailing
+whitespace). Re-stage the rewrites and re-run until clean, except for a file
+that must stay byte-exact. Restore that file with `git restore <file>` and add
+an `exclude:` to the hook that changed it, e.g., `exclude: ^tests/vendored/`:
+
+- Vendored, fixture, golden, and generated files: exclude them from
+  `end-of-file-fixer`, `mixed-line-ending`, and `trailing-whitespace`.
+- A `.gitignore` that contains a carriage return: exclude it from the same
+  three hooks. Its macOS `Icon` rule (`Icon\r\r` from gitignore.io, `Icon[\r]`
+  from GitHub's template) matches Finder's `Icon\r` file only while the `\r`
+  stays, and `mixed-line-ending` rewrites both forms.
+
+`check-json` rejects JSONC, such as VS Code's `.vscode/*.json` files with `//`
+comments. Exclude those files (`exclude: ^\.vscode/.*\.json$`) rather than
+deleting the comments.
+
+If `check-added-large-files` trips on a legitimately large committed file
+(e.g., a vendored fixture), raise its limit with `args: ["--maxkb=NNN"]` rather
+than deleting the hook. If `gitleaks-history` finds a secret in an old commit,
+revoke the secret, then commit the fingerprint it prints to `.gitleaksignore`,
+because the commit stays in the history.
 
 ## Run in CI
 
