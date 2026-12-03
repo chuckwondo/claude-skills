@@ -204,6 +204,14 @@ updates:
   shaped like the `github-actions` one. Dependabot updates a hook pinned by
   SHA with a `# tag` comment the same way, and it skips `repo: local` and
   `repo: builtin` hooks, which do not have a `rev`.
+- If the repo checks PR titles or commit messages against Conventional
+  Commits (the PR title check in `references/hygiene.md`, commitlint, or
+  release-please), add a `commit-message` prefix to every entry:
+  `prefix: "ci(deps):"` for `github-actions` and `prefix: "build(deps):"` for
+  the others. Without one, Dependabot reuses the prefix of its own last
+  commit, or else adds a conventional prefix only when at least 30% of the
+  recent commits have one, so in a repo that has just adopted the convention
+  its titles fail the check.
 - Grouping reduces PR noise; one grouped PR per week is reviewable, fifteen
   individual ones get rubber-stamped.
 - `cooldown` delays update PRs until a release is `default-days` old, blunting
