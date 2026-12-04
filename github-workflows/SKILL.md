@@ -46,7 +46,7 @@ not copied verbatim:
 |---|---|---|
 | CI: tests, lint, types | `.github/workflows/ci.yml` | `references/ci.md` |
 | Release / publish to PyPI | `.github/workflows/release.yml` | `references/release.md` |
-| Security scanning | `.github/workflows/codeql.yml`, `.github/workflows/dependency-review.yml`, `.github/dependabot.yml` | `references/security.md` |
+| Security scanning | `.github/workflows/codeql.yml`, `.github/workflows/dependency-review.yml`, `.github/dependabot.yml`, `.github/workflows/scorecard.yml` (opt-in, public repos) | `references/security.md` |
 | Pre-commit hooks (local checks via prek) | `.pre-commit-config.yaml` | `references/pre-commit.md` |
 | Repo hygiene | `.github/workflows/stale.yml`, PR title check | `references/hygiene.md` |
 

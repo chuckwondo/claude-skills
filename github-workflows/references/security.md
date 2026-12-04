@@ -1,12 +1,13 @@
 # Security Scanning Workflows
 
-Three pieces, independently useful; generate the subset the user wants:
+Each piece is independently useful, so generate the subset the user wants:
 
 | File | What it does | Constraint |
 |---|---|---|
 | `.github/workflows/codeql.yml` | Static analysis for vulnerabilities in project code (often better as Settings-based "default setup" -- see below) | Free on public repos; needs GitHub Advanced Security on private |
 | `.github/workflows/dependency-review.yml` | Blocks PRs that introduce dependencies with known vulnerabilities | Same constraint as CodeQL |
 | `.github/dependabot.yml` | Automated PRs for outdated/vulnerable dependencies and action pins | Works everywhere |
+| `.github/workflows/scorecard.yml` | Grades the repository's security practices on a schedule and publishes the score (opt-in) | Public repos only |
 
 Check repo visibility first (`gh repo view --json visibility`) and skip or
 flag the Advanced-Security-gated workflows on private repos instead of
@@ -222,3 +223,76 @@ updates:
   (Bundler, Cargo, npm/Yarn, Maven, NuGet, etc.), so do not add them for the
   ecosystems in this template; they would be silently ignored. 7 days is a
   sane default; tell the user it is tunable.
+
+## Scorecard
+
+Offer this only for a public repository, and only as an opt-in. OpenSSF
+Scorecard keeps grading the whole repository after this skill's checks have
+run, including settings that no workflow file shows (branch protection, token
+defaults, a security policy), and publishes a score that the library's users
+can check. The action is free for public repositories. A private one needs
+GitHub Advanced Security, and Scorecard does not publish its results.
+
+```yaml
+# OpenSSF Scorecard: grades the repository's security practices (token
+# permissions, pinned dependencies, branch protection, and more) on each push
+# to main and weekly, publishes the score to api.scorecard.dev, and uploads
+# each finding to code scanning.
+name: Scorecard
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "{MINUTE} 6 * * 1" # weekly, away from the top of the hour
+
+permissions:
+  contents: read
+
+jobs:
+  analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write
+      id-token: write # signs the results that publish_results sends
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@{SHA} # {TAG}
+        with:
+          persist-credentials: false
+      - name: Run Scorecard
+        uses: ossf/scorecard-action@{SHA} # {TAG}
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
+      - name: Upload findings to code scanning
+        uses: github/codeql-action/upload-sarif@{SHA} # {TAG}
+        with:
+          sarif_file: results.sarif
+```
+
+- The job uses the default `GITHUB_TOKEN`, not a `repo_token` PAT, because a
+  PAT is a long-lived secret. The default token reads rulesets, so the
+  Branch-Protection check scores the ruleset that Step 6 recommends. It cannot
+  read classic branch protection, and there the check reports -1 with "some
+  github tokens can't read classic branch protection rules". Recommend moving
+  to a ruleset rather than adding a PAT.
+- With `publish_results: true`, the Scorecard API rejects results from a
+  workflow that sets `env` or `defaults`, grants a write permission at the top
+  level, or runs a step in this job other than the approved actions
+  (`actions/checkout`, `actions/upload-artifact`,
+  `github/codeql-action/upload-sarif`, `ossf/scorecard-action`,
+  `step-security/harden-runner`). The rejection is only a warning, so the
+  published score silently goes stale. Do not add `env` or other steps to this
+  job.
+- Some checks score practices that a small library rarely adopts, such as
+  Fuzzing, CII-Best-Practices, and Code-Review when one person maintains it,
+  and code scanning shows each as an open alert. Tell the user to dismiss
+  those rather than treat them as defects.
+- The workflow does not use the `branch_protection_rule` trigger from
+  Scorecard's example, because that event fires only for classic branch
+  protection rules, not for rulesets. The weekly run picks up a ruleset
+  change.
