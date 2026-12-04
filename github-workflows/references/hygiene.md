@@ -66,7 +66,8 @@ name: PR title
 
 on:
   pull_request:
-    types: [opened, edited, synchronize]
+    # GitHub's default types, plus edited so a retitled PR is rechecked.
+    types: [opened, edited, synchronize, reopened]
 
 permissions:
   contents: read
