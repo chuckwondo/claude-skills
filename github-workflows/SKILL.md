@@ -228,3 +228,13 @@ example:
 - **Dependabot**: no settings needed for version updates via
   `.github/dependabot.yml`, but security updates are toggled in repo
   Settings -> Advanced Security.
+- **PR title check**: the check validates the title, but main receives the
+  merge's commit message. Under "Pull Requests" in Settings -> General, turn
+  off "Allow merge commits" and "Allow rebase merging", because both put the
+  branch's own commits on main. Under "Allow squash merging", choose a default
+  message that always uses the pull request title (`PR_TITLE` in the REST
+  API), because GitHub's default uses the commit's message when a PR has one
+  commit. The person merging can still edit the message, so the check makes a
+  valid message the default, not a guarantee. If the team keeps merge or
+  rebase merges, tell them the check does not cover the commits those put on
+  main.
