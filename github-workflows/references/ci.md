@@ -172,6 +172,7 @@ jobs:
         with:
           version: latest-known
           enable-cache: true
+          cache-suffix: checks
       - name: Install dependencies
         run: uv sync --locked --quiet
       - name: Run pre-commit hooks (prek)
@@ -205,6 +206,7 @@ jobs:
           version: latest-known
           python-version: ${{ matrix.python-version }}
           enable-cache: true
+          cache-suffix: typecheck
       - name: Install dependencies
         run: uv sync --locked --quiet
       - name: Type-check (mypy)
@@ -229,6 +231,7 @@ jobs:
           version: latest-known
           python-version: ${{ matrix.python-version }}
           enable-cache: true
+          cache-suffix: test
       - name: Install dependencies
         run: uv sync --locked --quiet
       - name: Run tests (pytest)
@@ -255,7 +258,11 @@ jobs:
 - `astral-sh/setup-uv` installs uv and (with `python-version`) the requested
   CPython, and `enable-cache: true` caches the uv cache directory keyed on
   the lockfile -- no separate `actions/setup-python` or `actions/cache`
-  steps are needed.
+  steps are needed. The key also includes the Python version but not the
+  job, and a key can be saved only once, so jobs on one Python race to save
+  it and each loser logs a "Failed to save: Unable to reserve cache" warning.
+  Give every job that enables the cache its own `cache-suffix`, including any
+  job you add.
 - `version: latest-known` installs the newest uv whose checksums the pinned
   setup-uv release bundles, so uv changes only when Dependabot bumps
   setup-uv, after its cooldown, and rerunning an old job installs the same
@@ -330,6 +337,7 @@ summary page, both keyless:
           version: latest-known
           python-version: ${{ fromJSON(needs.config.outputs.python-versions)[0] }}
           enable-cache: true
+          cache-suffix: coverage
       - name: Install dependencies
         run: uv sync --locked --quiet
       - name: Run tests with coverage
