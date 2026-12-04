@@ -1,6 +1,6 @@
 ---
 name: github-workflows
-description: Populate a repository with production-quality GitHub Actions workflows for Python projects managed with uv -- CI (test/lint/typecheck), release with PyPI Trusted Publishing, security scanning (CodeQL, dependency review, Dependabot), and repo hygiene. Every generated workflow applies security safeguards (actions pinned to commit SHAs, least-privilege permissions, OIDC instead of long-lived secrets, injection-safe shell steps). Use this whenever the user asks to add or set up GitHub Actions, CI/CD, workflows, automated testing or release pipelines, Dependabot, CodeQL, or says things like "add CI", "set up releases", or "automate publishing" -- even if they do not mention security or best practices.
+description: Populate a repository with production-quality GitHub Actions workflows for Python projects managed with uv -- CI (test/lint/typecheck), release with PyPI Trusted Publishing, security scanning (CodeQL, dependency review, Dependabot), and repo hygiene. Every generated workflow applies security safeguards (actions pinned to commit SHAs, least-privilege permissions, OIDC instead of long-lived secrets, injection-safe shell steps). Use this whenever the user asks to add or set up GitHub Actions, CI/CD, workflows, automated testing or release pipelines, Dependabot, CodeQL, or says things like "add CI", "set up releases", or "automate publishing" -- even if they do not mention security or best practices. Also use it to bring a repository it set up earlier up to date with its current guidance.
 ---
 
 # GitHub Workflows for Python/uv Projects
@@ -31,8 +31,10 @@ not copied verbatim:
   actually uses.
 - `uv.lock` -- if present, use `uv sync --locked` so CI fails when the
   lockfile is stale instead of silently re-resolving.
-- `.github/workflows/` -- never overwrite existing workflows without showing
-  the user a diff and getting confirmation.
+- `.github/workflows/`, `.github/dependabot.yml`, and
+  `.pre-commit-config.yaml` -- if any of them exists, also follow "Updating
+  an existing setup", and never overwrite a file without showing the user a
+  diff and getting confirmation.
 - Whether the repo is public or private (`gh repo view --json visibility`) --
   dependency review and CodeQL require GitHub Advanced Security on private
   repos, so flag that instead of generating workflows that will fail. A
@@ -238,3 +240,35 @@ example:
   valid message the default, not a guarantee. If the team keeps merge or
   rebase merges, tell them the check does not cover the commits those put on
   main.
+
+## Updating an existing setup
+
+A user may run this skill again on a repository it set up before, to pick up
+what the skill has gained since, or after the repository changed (e.g., it
+went public). The skill keeps no record of what it generated, so compare the
+repository with what the current references would generate for it:
+
+1. Generate each file that already exists afresh for this repository (Steps
+   1-4), and compare it with the repository's copy. Keep the repository's
+   action pins and resolve SHAs only for actions the file did not use, because
+   Dependabot updates existing pins after its cooldown.
+2. Offer each difference that a reference explains as an update, with the
+   reason the reference gives for it.
+3. Keep each difference that no reference explains, because it is the user's
+   customization, unless it is listed in "Retired pieces". Tell the user what
+   you kept.
+4. Offer what the repository now qualifies for and lacks: a workflow or
+   setting that its visibility now allows (e.g., Scorecard and push protection
+   once it is public), or an opt-in that a reference gained.
+5. Finish with Step 6.
+
+**Retired pieces.** Earlier versions of this skill generated these, and the
+current references replace them. Offer to remove each one, together with its
+replacement:
+
+<!-- When a change stops generating something, list it here. -->
+
+- `scripts/pin-precommit-shas.sh`, and the comments in
+  `.pre-commit-config.yaml` (the file header and the `rev-must-be-sha` hook's
+  comment and name) that tell the user to run it. The `update` key in
+  `references/pre-commit.md`, which `prek update` reads, replaces it.
