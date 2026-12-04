@@ -744,8 +744,8 @@ ucumvert raises its own.
 The policy is a cross-cutting decision whose rationale a reader cannot recover
 from the code, so it warrants an ADR. Record:
 
-- the floor-selection principle (lowest version with the used APIs + a wheel on
-  the Python floor)
+- the floor-selection principle (lowest version that works for the library and
+  ships a wheel on the Python floor)
 - test-both-ends (`highest` full matrix + `lowest-direct` on the floor Python,
   both blocking)
 - the Dependabot `lockfile-only` stance, and how indirect dependencies stay
