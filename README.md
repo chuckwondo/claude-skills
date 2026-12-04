@@ -30,8 +30,8 @@ family grows, they can be bundled into a distributable plugin later.
   steps are injection-safe. Output is validated with actionlint and zizmor.
 - **[uv-minimum-versions](uv-minimum-versions/SKILL.md)** -- choose and *verify*
   a library's dependency lower bounds (floors) as a deliberate, tested
-  compatibility contract: the floor is the lowest version that provides the APIs
-  you use *and* ships a wheel on your Python floor, proven by a blocking `uv
+  compatibility contract: the floor is the lowest version that works for your
+  library *and* ships a wheel on your Python floor, checked by a blocking `uv
   --resolution lowest-direct` CI job on the floor Python. Covers the traps
   (wheels vs `requires-python`, sibling and group pins, "arbitrary" is not
   "lower it", lockfile churn, a bare `uv run` undoing the floors, failures that

@@ -4,7 +4,7 @@ description: >-
   Choose and verify a Python library's dependency lower bounds (floors) as a
   tested compatibility contract, using uv's `--resolution lowest-direct` as the
   test and a blocking GitHub Actions job as the gate. A floor is the lowest
-  version that provides the APIs you use and ships a wheel on your Python floor.
+  version that works for your library and ships a wheel on your Python floor.
   Covers the traps that make a floor job lie (missing wheels, sibling and group
   pins, a bare `uv run` undoing the floors), the CI matrix shape, and the policy
   layer (Dependabot lockfile-only, a scheduled lock refresh, an ADR). Use when
@@ -50,13 +50,22 @@ probe commands live in `reference.md`, and the worked example is
 
 Each floor is the **lowest version that both**:
 
-- **(a) provides every API you actually use**, and
+- **(a) works for your library.** It has every API and bug fix your code relies
+  on, and it still works with the newest releases of its own dependencies.
 - **(b) ships a wheel for your Python floor** (e.g., 3.11), so a user on your
   minimum Python installs it cleanly, never from a source build.
 
 Lower floor = wider reach. Raise a floor only by a deliberate, recorded
 decision, never by default. And a floor is a *claim* until a test installs it
 and runs your suite: verify, do not assert.
+
+The floor job checks (a) only for the behavior your tests cover, and only on
+your Python floor. titiler-covjson requires ucumvert 0.3.3, because earlier
+releases fail to load their unit registry under pint 0.26.2. pint 0.26.2
+requires Python 3.12, so on the 3.11 floor the job passes with ucumvert 0.3.2.
+A passing job therefore does not show that a floor can go lower. Give each
+floor raised for a bug fix or for compatibility a rationale comment that says
+so, because the job cannot.
 
 ### Why a wheel, and not "allow a source build"?
 
