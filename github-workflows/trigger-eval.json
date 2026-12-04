@@ -40,6 +40,10 @@
     "should_trigger": true
   },
   {
+    "query": "we set up our github actions with you a few months back. can you bring them up to date with whatever the skill does now?",
+    "should_trigger": true
+  },
+  {
     "query": "our gitlab ci pipeline needs the same test matrix as the github one, can you write the .gitlab-ci.yml",
     "should_trigger": false
   },
