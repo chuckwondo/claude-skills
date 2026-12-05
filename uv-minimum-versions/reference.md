@@ -194,7 +194,12 @@ moves.
   below 0.100. With `fastapi>=0.98`, a fresh lowest-direct lock resolved
   0.100.0, and 0.98.0 once `bench` was removed. The floor job never installs
   `bench`, so its log gives no hint. To find a group pin, re-resolve in a
-  throwaway copy with the group removed.
+  throwaway copy with the group removed. With
+  `conflicts = [[{ group = "bench" }, { group = "dev" }]]` in `[tool.uv]`, the
+  floor job installed fastapi 0.98.0 with `bench` still in the project
+  ([uv: conflicting dependencies](https://docs.astral.sh/uv/concepts/resolution/#conflicting-dependencies)).
+  covjson-msgspec cannot use that as is, because its typecheck job installs
+  `bench` together with `dev`, which provides mypy.
 
 ### 3. "Arbitrary" is not the same as "should be lowered"
 

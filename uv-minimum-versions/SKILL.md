@@ -210,7 +210,10 @@ along with what holds it up. Do not call it verified, because the job's log
 shows the pinned version, not your floor. To check for a pin, declare a lower
 floor, delete the lock, and re-resolve. If the version does not move, it is
 pinned. If the pin comes from a group users never install, such as benchmarks,
-move that group into its own project with its own lock.
+declare that group in conflict with `dev` (`[tool.uv] conflicts`), so uv
+resolves the two separately. Installing the group then needs `--no-dev`, so this
+works only when no job needs both groups at once. Otherwise, move the group into
+its own project with its own lock.
 
 ### 3. "Arbitrary" is not the same as "should be lowered"
 
