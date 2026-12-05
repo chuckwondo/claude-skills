@@ -785,12 +785,23 @@ from the code, so it warrants an ADR. Record:
   logs the versions it tested
 - any declared floor the job cannot test (because of a pin), marked untested
 - the dev floors, which must work too, because the job installs them
-- **the named accepted cost:** `lowest-direct` holds direct dependencies low
-  while resolving indirect ones to their newest releases, so a newly published
-  indirect release can occasionally clash with an old direct floor and fail the
-  blocking job through no change of yours. The resolution is deliberate: raise
-  that floor, or make the code work at it. This is a feature (the job surfaced a
-  real incompatibility), priced as an occasional maintenance nudge.
+- **the named accepted costs:**
+  - `lowest-direct` holds direct dependencies low while resolving indirect ones
+    to their newest releases, so a newly published indirect release can
+    occasionally clash with an old direct floor and fail the blocking job
+    through no change of yours. The resolution is deliberate: raise that floor,
+    or make the code work at it. This is a feature (the job surfaced a real
+    incompatibility), priced as an occasional maintenance nudge.
+  - No job runs the floors on a newer Python. A user there whose other packages
+    cap a dependency near its floor gets a pairing that no job tests, and
+    possibly a source build (criterion (b)).
+  - The cooldown holds back security fixes too. A fix younger than 7 days waits
+    unless you override the window for that package (Keep indirect
+    dependencies fresh).
+- the confirmation: the jobs and settings that enforce the policy, and a link
+  to the draft pull request in which the floor job failed (Prove the job can
+  fail). That pull request closes unmerged, so the ADR is where a reader finds
+  the proof.
 
 ## Sources
 

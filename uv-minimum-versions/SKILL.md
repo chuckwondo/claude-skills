@@ -99,10 +99,15 @@ build toolchain.**
    real user runs. A passing check, not verification.
 4. **It is per-Python, the same coin as "floors pair with the Python floor."**
    The criterion is that the floor ships a wheel on the *floor* Python. A floor
-   release having no wheel for a *newer* Python is fine, because on that newer
-   Python the resolver should pair you with a newer, wheeled release. This is
-   exactly why the `lowest-direct` CI job runs on the floor Python only (see
+   release having no wheel for a *newer* Python is usually fine, because on that
+   newer Python the resolver should pair you with a newer, wheeled release. This
+   is exactly why the `lowest-direct` CI job runs on the floor Python only (see
    trap 1). Wheel-criterion and floor-Python-only are two faces of one idea.
+   The resolver cannot pick a newer release when another requirement caps the
+   dependency, though. Installed together with `numpy<2.1`, titiler-covjson on
+   Python 3.13 resolves numpy 2.0.2, which has no 3.13 wheel, so the install
+   builds numpy from source, in a pairing that no job tests. Record that as an
+   accepted cost (`reference.md`, Record it in an ADR).
 
 **When to relax it.** The criterion assumes the mainstream scientific / web
 stack, where wheels are the norm. Relax it when either holds:
