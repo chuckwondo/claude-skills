@@ -17,7 +17,8 @@ Contents:
 - Operating the gate
 - The policy layer: stopping Dependabot raising floors, keeping indirect
   dependencies fresh, choosing how the refresh runs, handling a broken release
-  that a refresh finds, and recording an architecture decision record (ADR)
+  or a new warning that a refresh finds, and recording an architecture decision
+  record (ADR)
 - Sources
 
 ## The CI recipe
@@ -788,6 +789,40 @@ direct dependency `pint` is unpinned", which `uv sync --quiet` hides. Leave the
 floor off anyway, because the job then tests the oldest pint that ucumvert
 accepts, which users can install too, and a copied floor goes stale when
 ucumvert raises its own.
+
+### When the refresh fails on a warning
+
+If your suite turns warnings into errors, a refresh can fail CI on a release
+that does not break anything. The release deprecates an API that another
+dependency still calls, and the warning fails every test that reaches the
+call. titiler-cmr's refresh moved affine from 2.4.0 to 3.0.1, which deprecates
+`*` for multiplying transforms. rio-tiler 9.x and rioxarray 0.23 still use `*`,
+so tests that reach those calls failed with:
+
+```text
+PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+```
+
+The release works, so do not bound it, because a bound would hold back every
+user over a warning. Ignore the warning, and limit the ignore to the library
+that makes the call, so your own code still fails if it uses the deprecated
+API:
+
+```toml
+[tool.pytest.ini_options]
+filterwarnings = [
+    "error",
+    # affine 3 deprecates `*` for multiplying transforms in favor of `@`, and
+    # rio-tiler 9.x still uses `*`. Drop this once the rio-tiler floor is a
+    # release that uses `@`.
+    'ignore:Use `@` matmul:PendingDeprecationWarning:rio_tiler',
+]
+```
+
+Write `"error"` as the first entry in `filterwarnings`, not as `-Werror` in
+`addopts`. pytest applies command-line filters, `addopts` included, after the
+`filterwarnings` list, and the last matching filter wins, so `-Werror` turns
+every ignore in the list back into an error.
 
 ### Record it in an ADR
 
