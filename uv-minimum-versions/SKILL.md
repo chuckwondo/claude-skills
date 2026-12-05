@@ -43,8 +43,9 @@ probe commands live in `reference.md`, and the worked example is
 - It is NOT application pinning. An app pins an exact, reproducible set, while a
   library declares the *widest* range it honestly supports. Opposite goals.
 - It is NOT upper bounds. Libraries avoid artificial ceilings, so this skill
-  covers floors only. The exception is a bound below a release known to break
-  your library (`reference.md`, When the refresh finds a broken release).
+  covers floors only. The exception is a temporary bound below a release known
+  to break your library, until you can raise a floor instead (`reference.md`,
+  When the refresh finds a broken release).
 
 ## The principle
 

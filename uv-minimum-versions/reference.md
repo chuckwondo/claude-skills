@@ -16,7 +16,7 @@ Contents:
 - Probes (one-off checks while auditing)
 - Operating the gate
 - The policy layer: stopping Dependabot raising floors, keeping indirect
-  dependencies fresh, choosing how the refresh runs, bounding a broken release
+  dependencies fresh, choosing how the refresh runs, handling a broken release
   that a refresh finds, and recording an architecture decision record (ADR)
 - Sources
 
@@ -712,18 +712,43 @@ because GitHub renders issue bodies with hard line breaks.
 ### When the refresh finds a broken release
 
 When a refresh fails CI because a new release of an indirect dependency breaks
-your library, new installs of your library already get that release. Bound it
-in `[project].dependencies`, even though you do not import it:
+your library, new installs of your library already get that release. Find the
+direct dependency that pulls it in. If one of its releases works with the new
+release, raise that floor to the first such release, because older releases no
+longer work for your library (criterion (a)):
+
+```toml
+dependencies = [
+    # ucumvert does not cap pint, and 0.3.3 is the first release whose unit
+    # registry loads without error via pint 0.26.2.
+    "ucumvert>=0.3.3",
+]
+```
+
+Moving only the lock to the fixed release is not enough. titiler-covjson's
+lock-only bump to ucumvert 0.3.3 passed every CI job, including the floor job,
+which runs on Python 3.11, where pint 0.26.2 does not install. Its
+`ucumvert>=0.3.0` floor still let users install ucumvert 0.3.2 with pint 0.26.2.
+
+Until such a release exists, bound the broken release in
+`[project].dependencies`, even though you do not import it:
 
 ```toml
 dependencies = [
     "ucumvert>=0.3.0",
     # pint 0.26.2 breaks ucumvert, whose pint requirement has no upper bound
     # (https://github.com/dalito/ucumvert/issues/82). Not imported here. Drop
-    # this once a ucumvert release supports pint 0.26.2.
+    # this bound, and raise the ucumvert floor, once a ucumvert release
+    # supports pint 0.26.2.
     "pint<0.26.2",
 ]
 ```
+
+When the fix ships, drop the bound and raise the floor in one change. Dropping
+the bound alone lets users at the old floor install the broken pairing again.
+titiler-covjson proposed this bound on 2026-10-30. ucumvert 0.3.3 shipped the
+fix a week later, so titiler-covjson raised the floor instead and never merged
+the bound.
 
 Do not use `[tool.uv] constraint-dependencies`. That setting applies only when
 uv resolves your project, so it fixes `uv.lock` and CI while pip still installs
@@ -732,8 +757,8 @@ metadata, which every installer reads.
 
 The bound also changes what the floor job tests, because the dependency is now
 direct, and `lowest-direct` installs the oldest release that every requirement
-allows. With the bound, titiler-covjson's floor resolve installs pint 0.25, the
-floor that ucumvert 0.3.0 declares, instead of 0.25.3. uv also warns "The
+allows. With the bound, titiler-covjson's floor resolve installed pint 0.25,
+the floor that ucumvert 0.3.0 declares, instead of 0.25.3. uv also warns "The
 direct dependency `pint` is unpinned", which `uv sync --quiet` hides. Leave the
 floor off anyway, because the job then tests the oldest pint that ucumvert
 accepts, which users can install too, and a copied floor goes stale when
