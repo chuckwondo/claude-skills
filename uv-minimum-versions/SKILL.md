@@ -25,8 +25,9 @@ stable.
 The move that separates this from folklore: **treat CI as the oracle, not your
 judgment.** You do not reason your way to "msgspec 0.18 still works." You
 declare a floor as a hypothesis and let a blocking `uv --resolution
-lowest-direct` job prove or refute it. The floor selection and the CI job are
-one change, not two.
+lowest-direct` job test it. A failure refutes the floor, but a pass shows only
+that your tests pass at the floors on your Python floor. The floor selection and
+the CI job are one change, not two.
 
 Every rule in this skill is a *judgment call*, not a rote step. Each one carries
 its reasoning (the mechanism and the consequence), so you can apply it to a
