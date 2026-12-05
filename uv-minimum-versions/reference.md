@@ -331,6 +331,26 @@ wheel question. It does not tell you what CI will install, because other
 dependencies and groups can force a higher version (trap 2). The **Do the floors
 pass?** probe answers that.
 
+**Does the suite pass at version X?** Run the project's tests with one package
+replaced, without touching `uv.lock`:
+
+```sh
+uv run --with "<pkg>==X" pytest
+```
+
+uv layers X over the project's environment, even below the declared floor, and
+keeps the lock's releases of everything else. titiler-covjson declares
+`rio-tiler>=9.4.1`. With `--with "rio-tiler==9.4.0"`, three of its `/position`
+tests fail, and with 9.4.1 the suite passes.
+
+It has two limits, and the **Do the floors pass?** probe covers both. X runs
+with the lock's releases of everything else, not with the other floors, so a
+failure can come from that pairing: pandas 2.0.3, built before numpy 2, does
+not import against covjson-msgspec's locked numpy 2.4.6. And the overlay
+overrides any pin on X instead of showing it (trap 2), the way the hand-built
+environment in `case-study.md` step 19 passed at fastapi 0.99, which CI could
+never install.
+
 **What does the floor release depend on?** Dependencies can change between
 releases, so check the floor release, not just the latest:
 
