@@ -217,12 +217,11 @@ updates:
   individual ones get rubber-stamped.
 - `cooldown` delays update PRs until a release is `default-days` old, blunting
   the "auto-adopt a brand-new malicious or soon-yanked release" supply-chain
-  risk. Only `default-days` is honored for the `github-actions`, `uv`, and
-  `pip` ecosystems -- the finer `semver-major-days` / `semver-minor-days` /
-  `semver-patch-days` keys are supported only by a specific set of ecosystems
-  (Bundler, Cargo, npm/Yarn, Maven, NuGet, etc.), so do not add them for the
-  ecosystems in this template; they would be silently ignored. 7 days is a
-  sane default; tell the user it is tunable.
+  risk. `github-actions`, `docker`, and `pre-commit` honor only
+  `default-days`. `uv` and `pip` also honor `semver-major-days`,
+  `semver-minor-days`, and `semver-patch-days`, but on a `uv` entry a window
+  shorter than `[tool.uv] exclude-newer` fails the update job, as a shorter
+  `default-days` does. 7 days is a sane default. Tell the user it is tunable.
 
 ## Scorecard
 
