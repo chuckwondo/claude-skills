@@ -8,7 +8,8 @@ code, taken from a real review run (the full runs are recorded in
 invented.*
 
 *Each example names its programming language and its provenance:
-**self-authored** (the author's own covjson-msgspec / titiler-covjson work),
+**self-authored** (the author's own work, e.g., covjson-msgspec and
+titiler-covjson),
 **external audit** (a real third-party repo reviewed in review mode), or
 **generated fixture** (a sample written quickly, then reviewed). Provenance
 matters because an example inherits its source's authority: a fire on external
@@ -669,19 +670,6 @@ Now adding a union member updates `_ROOT_TYPES` automatically. A side benefit:
 the module no longer needs to import each member by name, only the union, which
 also lowers its coupling.
 
-### Rider: a thin convenience over a complete core
-
-The same review affirmed a related, healthy shape worth naming. A one-line
-convenience wrapper was layered over the full API, with the full API still
-directly reachable for the cases the shortcut does not cover. This "trivial
-common path over a complete core" only ever showed up as something to affirm,
-never as a finding to fix, which is why it rides alongside one-source-of-truth
-rather than standing as its own sounding. It describes the *shape of the public
-face* of the single source: a thin shortcut that does not lock anyone out of the
-complete form underneath.
-
-*Source: covjson-msgspec #14 implementation, 2026-07-08 (self-authored).*
-
 ---
 
 ## 3. Focused parts, clean seams
@@ -973,6 +961,72 @@ query that commands).
 
 *Source: [earthaccess/results.py#L358-L369][src7] @ bbbced0b (external,
 2026-07-21; the run designed to exercise CQS).*
+
+### 3f. No dead ends: a public path to every value a caller needs
+
+*Python (a design sketch, reviewed before any code existed). Self-authored: a
+private search-client library.*
+
+The design lets a caller pass in two things the library would otherwise decide
+for itself. The request-ID factory is a public keyword. The clock that times each
+page, reported as `elapsed_seconds` in a search's progress, is injected too, but
+privately, for the library's own tests.
+
+#### Problem
+
+```python
+class Client:
+    def __init__(
+        self,
+        send: Send = UrllibTransport(),
+        *,
+        base_url: str = PRODUCTION,
+        request_id: Callable[[], str] = new_request_id,
+    ) -> None: ...
+
+# the design: "The library measures it with time.perf_counter(),
+# through a clock it injects privately for tests."
+```
+
+Sounding 4 holds here, because the core does not read a clock of its own, and
+that is why the gap is easy to miss: three review runs without this facet each
+affirmed the clock as injected, and none asked who could inject it. A caller's
+tests cannot. The search's progress is a frozen struct compared field by field,
+so a test that asserts `search.progress == expected` needs a clock it controls.
+So does a test under a virtual clock (e.g., trio's), which otherwise gets each
+page's `elapsed_seconds` in real time rather than in the time the test controls.
+Either test gets that clock only through a workaround: reaching into private
+code, or patching `time.perf_counter`. The patch does not reach the clock if the
+library made `time.perf_counter` a parameter's default, because Python evaluates
+a default once, when the function is defined.
+
+#### Fix
+
+```python
+class Client:
+    def __init__(
+        self,
+        send: Send = UrllibTransport(),
+        *,
+        base_url: str = PRODUCTION,
+        request_id: Callable[[], str] = new_request_id,
+        # public, like request_id, so a caller's tests pass their own
+        clock: Callable[[], float] = time.perf_counter,
+    ) -> None: ...
+```
+
+The default keeps the common case unchanged, and the keyword gives a caller the
+path the library's own tests already had. The change was small, because time is
+measured in one place, which already took the clock as an argument, so exposing
+it meant passing it through `Client` the way `request_id` is passed.
+
+The review that first saw this parked it: "Adding a public `clock=` keyword later
+wouldn't break anything." The author overturned the park, and 3f's Boundary now
+names the reason: "it can be added later" counts only the author's cost, while a
+caller pays for the workaround now.
+
+*Source: a private library's design review, 2026-11-24 (self-authored); the
+facet's verification runs, 2026-12-07 ([DOGFOOD-LOG.md](DOGFOOD-LOG.md)).*
 
 ---
 

@@ -120,6 +120,18 @@ guide. The operating anchors:
   Construction* (Prentice Hall, 1988/1997) coined it; Martin Fowler's bliki page is
   the accessible canonical explainer and credits Meyer.
   <https://martinfowler.com/bliki/CommandQuerySeparation.html>
+- **No dead ends (3f).** Butler W. Lampson, "Hints for Computer System Design,"
+  *ACM Operating Systems Review* 17(5), October 1983 (the SOSP '83 proceedings),
+  pp. 33-48, reprinted in *IEEE Software* 1(1), January 1984. Its hint "Don't
+  hide power" states the counterweight 3f sets against 3b's information hiding:
+  "The purpose of abstractions is to conceal undesirable properties; desirable
+  ones should not be hidden." Lampson's examples are about speed (a file system
+  should not bury the disk's full-speed transfer), and 3f applies the same rule to
+  values: what the code can do stays reachable to its callers. Verified
+  2026-12-07 against the author's revised web copy, whose citation gives the
+  volume as 15, but the ACM record gives 17.
+  <https://bwlampson.site/33-Hints/WebPage.html>; publication record:
+  <https://doi.org/10.1145/773379.806614>
 
 ## 4. Functional core, effects at the edges
 

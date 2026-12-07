@@ -61,7 +61,9 @@ question §E3 tracked is closed (see TIGHTENING-SIGNALS.md §C-batch + §E3).
    four was **none**; the only *demotion* was **14** (trivial-common-path, affirm-only, never
    drove a finding) → a rider on 2. Count: 20 → **10 headlines / 19 facet-Moves**. The ~10–12
    target was hit as a *consequence* of grouping, not by targeting a number (the user's steer:
-   right delineation over count).
+   right delineation over count). **Reversed 2026-12-07:** the rider became facet **3f** (no dead
+   ends), so the count is 20 facet-Moves. Off the corpus it was demoted on, the shape recurred and
+   the rider never fired. See TIGHTENING-SIGNALS.md Section C-batch.
 2. **Clarity:** overarching goal, or a narrowed "reads as its intent" sounding?
 3. **Completeness:** keep as an umbrella, or drop (totality + symmetry cover it)?
 4. **✔ Resolved (2026-07-22): grouped-by-cluster.** Chosen over the flat list because grouping
@@ -281,7 +283,7 @@ most of item 3's problem at its source.
 
 ## Files in this skill
 
-- [SKILL.md](SKILL.md): the live skill (10 grouped soundings / 19 facets + reinforcement map + Working notes).
+- [SKILL.md](SKILL.md): the live skill (10 grouped soundings / 20 facets + reinforcement map + Working notes).
 - [EXAMPLES.md](EXAMPLES.md): one worked example per facet (a real trigger + its move, sourced from the
   dogfood log; zero invented), the human-facing companion to SKILL.md's Smell/Move spine. Landed 2026-07-23.
 - [REFERENCES.md](REFERENCES.md): the verified bibliography, one entry per sounding (primary source + why

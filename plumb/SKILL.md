@@ -12,7 +12,8 @@ description: >-
   not primitives / primitive obsession, model outcomes as typed values /
   discriminated unions / Result, totality, sound typing); one source of truth
   (DRY); focused parts with clean seams (low coupling, cohesion, encapsulation,
-  keep behavior near its data / feature envy, command-query separation); a
+  keep behavior near its data / feature envy, command-query separation, no dead
+  ends); a
   functional core with effects injected at the edges (sans-IO / ports-and-adapters
   / hexagonal architecture / dependency injection); faithful round-trips
   (faithfulness, symmetry); match strictness to the requirement (proportional
@@ -200,26 +201,23 @@ knowledge in N places"; leave "similar-looking idioms encoding different semanti
 alone, and pin each with a test. The tell: could one helper serve every site
 *without* a parameter that re-encodes the very difference? If not, it is not one
 source of truth: it is N sources wearing the same coat, and merging them hides a
-decision. **Rider (trivial common path over a complete core):** the 90% case should
-be a one-liner (a thin convenience) layered *over* the one authoritative core, and
-the 10% case not locked out (the rich form stays reachable). A rich API forced on
-every caller, or a convenient API with no escape hatch to the full thing, is the
-smell; layer the convenience over the complete core and export both. (This rides
-here rather than standing alone: it prescribes the *shape* of the single source's
-public face, and in practice it only ever affirmed a thin convenience shell, never
-driving a finding of its own.)
+decision.
 
 ### 3. Focused parts, clean seams
 
 Carve the system so each part has one job and connects through narrow, honest
-interfaces, so you can change one part without breaking the others.
+interfaces that still reach every value a caller needs, so you can change one part
+without breaking the others or locking a caller out.
 
 *The shape of modules and of the methods inside them. Facets: imports flow one
 direction (3a) and callers depend on meaning not representation (3b) at the module
 boundary; each unit does one thing (3c), behavior lives with its data (3d), and a
-method either asks or does but not both (3e) inside it. Low coupling (3a) and high
-cohesion (3c) are the classic pair; encapsulation (3b) is what lets you decouple;
-locality (3d) and CQS (3e) are the per-method discipline that keeps a unit honest.*
+method either asks or does but not both (3e) inside it. Across the boundary, every
+value a caller needs stays reachable through a public path (3f). Low coupling (3a)
+and high cohesion (3c) are the classic pair; encapsulation (3b) is what lets you
+decouple; locality (3d) and CQS (3e) are the per-method discipline that keeps a unit
+honest. Reachability (3f) is the counterweight to encapsulation (3b), so hiding how
+a value is stored never hides that it exists.*
 
 **3a. Low coupling, clean boundaries.** Let dependencies flow one direction through
 public surfaces only, so a change in one module doesn't ripple through the rest.
@@ -266,6 +264,30 @@ sit wholly in the imperative shell and still mix asking with doing) and from 3c
 does this one method both return *and* mutate?). Its blast radius is a query a caller
 trusts as pure: a `repr()` that silently rewrites the record it prints breaks any
 consumer that re-reads that record after inspecting it.
+
+**3f. No dead ends: a public path to every value a caller needs.** Make the common
+case short, and leave a public path to every other value a caller needs, so that no
+caller has to reach for a private name, a patch, or a copy of the internals. The
+need shows as a workaround in use, or as a path that only the code's own tests have
+(a caller's tests will need it too). A thin convenience sits *over* the complete
+core, and both are public. **Smell:** a workaround is the tell: a test that patches,
+or fakes a seam only to capture or supply a value the code builds (a request, a
+limit); a caller that imports a private name, copies an internal line, or
+re-derives a value the code already computed; input passed through shared state
+because the function does not take a parameter for it; a second function that
+exists only because the first one fixes a value callers need to vary. **Move:**
+give the value an intent-named public path: a function that returns what the code
+builds, a read-only property, or a keyword-only parameter with a default.
+**Boundary:** this pulls against 3b on purpose. 3b hides *how* a value is stored,
+and 3f makes sure *that* a value a caller needs is reachable. It outweighs a smaller
+API, so "it has one caller" is not a reason to remove the path that replaces a
+workaround. And "it can be added later without breaking anyone" (9) counts only the
+author's cost: while a workaround is in use, the caller pays now, so do not park a
+dead end as a two-way door. A workaround that recurs within one change is the
+trigger to fix it, not a "same family" park. That evidence also separates 3f from
+over-engineering, because a path that a workaround or the code's own tests already
+use is not speculative flexibility. Without that evidence, 3f does not fire, and the
+smaller API stands.
 
 ### 4. Functional core, effects at the edges
 
@@ -434,6 +456,13 @@ of them meet. The map (from the observed co-fires):
   enforced *statically* only if the raising method is annotated `-> NoReturn` (1e);
   the nominal return type leaves the guard runtime-only, and the checker passes
   `if x:` / `bool(x)` green.
+- **3f × 2:** a dead end makes a caller keep its own copy of what the code already
+  knows, so the second source of truth sits across the module boundary, where a
+  review of either side alone sees only one copy.
+- **3f × 4:** an effect injected through a seam satisfies 4, yet the seam can be
+  private, open only to the code's own tests, so a site that passes 4 is where to
+  ask 3f's question: can a caller reach that seam? A test that fakes a seam only
+  to capture a value the code builds marks the same missing path from its side.
 
 ## Output
 
@@ -469,6 +498,7 @@ the output line):
 - **3c** Keep one concern per unit (cohesion)
 - **3d** Keep behavior near its data
 - **3e** Separate commands from queries
+- **3f** Leave no dead ends (a public path to every value a caller needs)
 - **4** Push effects to edges
 - **5a** Preserve input faithfully
 - **5b** Complete inverse pairs (symmetry)
