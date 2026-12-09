@@ -526,6 +526,55 @@ The other two did not mention the patch, so the record is one run that weighed t
   EXAMPLES.md 3f, per A14's held clause. Held because misfires are ×0, and A14 counts one instance as a
   watch.
 
+### A17. State can reach the code by a path the writer never sees *(×1, caught late by plumb itself; WATCH)*
+In a private client library (DOGFOOD-LOG 2026-12-09), only the `vendor` command refused a second commit
+directory for one schema version, but a git merge brings directories in without running `vendor`. Two
+directories then produced one module: `generate` wrote it twice and exited 0, and `check` failed on every
+run. Five plumb passes ran their cases in a fresh `tmp_path`, where a second directory cannot appear, and
+the sixth caught it by running a real `git merge`: "A rule enforced only where data is written breaks
+when the data arrives another way." Sounding 10's run targets (the excluded case, the consumer, a sibling
+implementation, the check itself) all start from the input under review, and none names state that
+arrives another way.
+- **Proposed target, held until a second instance:** sounding 10's run-target list, adding "state that
+  arrives by a path the writer never sees (a merge, a branch switch, a hand copy)". An agent-service
+  batch had candidates of this shape and no miss, and sounding 10 caught two of them as written.
+
+### A18. A check that can fail runs after the first effect, so a failure leaves half-done state *(×2, one outside plumb; WATCH)*
+In a private client library (DOGFOOD-LOG 2026-12-09), the `vendor` command wrote a schema's files before
+checking them, and its version directory doubled as the "already vendored" marker, so a failure after the
+first write made every retry refuse. Three plumb runs reached it under three soundings: 8 ("`vendor`
+writes files before anything checks that the URL points to a UMM schema at all"), 4, which parked it ("If
+`vendor` raises after its first write, the version directory it created makes step 1 refuse every retry.
+No input that can happen today triggers this"), and 1a, whose Move landed the fix: "refuse a schema that
+refers to another file, before writing anything". In a private agent service, outside any plumb run, a
+route counted a user's search before checking an API key, so "every 503 still uses up one of the user's
+searches", and moving the count after the check fixed it. Sounding 4 pushes effects to a thin shell, but
+it does not say that every check that can fail runs before the shell's first effect.
+- **Proposed target, held until a plumb run misses the shape:** sounding 4's Move, adding "and run every
+  check that can fail before the first effect, so a failure leaves nothing behind". The library's park is
+  #81's case, not a gap here.
+
+### A19. A catch-all `except` turns a programming error into the failure value *(×1, caught by plumb on pass 3; WATCH)*
+In a private agent service (DOGFOOD-LOG 2026-12-09), code that calls an HTTP service caught `except
+Exception` and returned its fail-open value, so a bug in the code read the same as the service being
+down. Passes 1 and 2 did not raise it. Pass 3, run after the maintainer's edit, did: "Your edit was the
+breaking case that pass 2 never fed the code." The fix narrowed the catch to `except httpx.HTTPError`.
+1c's Smell names `X | None` and an exception where the reason matters, but not a catch-all that folds
+bugs into the failure case.
+- **Proposed target, held until a second instance:** 1c's Smell, adding "a catch-all `except` that turns
+  a programming error into the failure value".
+
+### A20. An addition that breaks no caller is read as a two-way door *(×1, inside plumb; WATCH)*
+In titiler-cmr (DOGFOOD-LOG 2026-12-09), a plumb diff pass listed under "Checked and found sound":
+"`create_app` is a new public name, so a two-way door." Adding a name breaks no caller, which is what a
+"grow without breaking" change aims for, but once a release ships it, removing the name breaks every
+importer, and sounding 9's opening already counts a public API among the hard-to-undo decisions. The same
+confusion ran the other way in the library's `clock=` park ("Adding a public `clock=` keyword later
+wouldn't break anything"), which 3f's Boundary now rules out, and A11's second instance is a "two-way
+door" verdict that hid a 1a/2 flaw.
+- **Proposed target, held until a second inverted read:** 9's Smell, adding "an addition read as a
+  two-way door because it breaks no caller: once released, a public name is one-way to remove".
+
 ---
 
 ## B. Combine dossier: merge candidates (assembled, NOT executed)
