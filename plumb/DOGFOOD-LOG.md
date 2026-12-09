@@ -3216,3 +3216,99 @@ contributor's diff). Those two are the only existing non-`self` data.*
   Unhomed: a finding whose consumer is the model, which sounding 10 cannot run
   offline. Two agent-service findings stopped at PLAUSIBLE ("this clone has no
   LLM credentials" and "It depends on the model leaving out `place`").
+
+- **2026-12-09: covjson-msgspec whole-repo audit, slice 1 (the wire model).
+  One review run, then a walk that ran what the run had not.** Review mode
+  over existing code at `5fe737e`, from a saved prompt in a fresh session,
+  modeled on the pure-cmr audit. The walk took each finding, park, and tail
+  item to the maintainer one at a time.
+  `Corpus: self-plumbed · clean · python · library · active`
+  Fired: 5a (findings 1 and 4, headline 1), 2 (6 and 10), 7 (2), 9 (3), 1a
+  (5), 8 (7), 6 (8), and 10 (9), with parks under 1e (two casts), 1a
+  (`Moment`, `OpaqueRS`), and 2 (`@context`).
+  Unhomed: none.
+
+  **Headline.** Decode drops `rangeAlternates`, a member Section 6.4 defines,
+  so a coverage that ships its data only there decodes with no data, and a
+  decode-encode relay deletes it. The corpus test asserted
+  `decode(encode(obj)) == obj`, which compares the model with itself after the
+  first decode has already dropped the member, so it proved stability, not the
+  faithfulness the tenet claims. Diffing each corpus document against its
+  re-encoding found only the expected losses, so an allowlist turns that diff
+  into the missing test. `net:` model the member, and make the corpus test
+  compare each document with its re-encoding (covjson-msgspec #346).
+
+  **Output.** Ten findings, ten tail items, five parks, and one side find
+  became 17 new issues (covjson-msgspec #346-#360, #362, and #363), one issue
+  edit, and five comments. One finding was already an open issue, and one tail
+  item was dropped.
+
+  **#81 four more times, under a caller rule against it.** The prompt said
+  "No park rests on reasoning", and each park ran the state it guarded. Four
+  of the five also rejected an alternative they did not run, and the walk ran
+  each one. Three of those claims were false:
+  - `refine`'s two casts, parked because removing them "would mean restating
+    the rule inside `refine`". A `match` guard removes both casts without
+    restating it, and the agreement test still catches drift
+    (covjson-msgspec #360).
+  - `values_as`'s cast, parked on the claim that overloads would not remove
+    it. Overloads remove it under both type checkers, at the same speed in a
+    timed run. The park held on its other reason: across 56 calls, the cast
+    never misstated an element's type.
+  - Five copies of the `@context` field, parked because a shared base needs
+    `kw_only=True` "and gives up positional construction". On a base,
+    `kw_only=True` makes only the base's own field keyword-only, and every test
+    passes. Removing each copy in turn then found the one no test covers:
+    without `CoverageCollection`'s, a collection's `@context` disappears and
+    every test still passes (covjson-msgspec #362).
+  The fourth held. The `Moment` park, which this log first recorded on
+  2026-07-07, said a smart constructor "would add a guard to every `resolve` hit
+  for no consumer", and the measured cost is about 28% on `resolve`, to protect
+  only hand-built values. The fifth park (`OpaqueRS`) rejected no alternative,
+  and none of the alternatives the walk ran for it earned a change. The run read
+  a rule that every park rests on a run as "run the state", so #81's "or the
+  alternative it rejects" is the clause the runs need.
+
+  **Sounding 10, twice more.** Finding 9 ran msgspec's runtime and called each
+  subclass's `frozen=True` optional, but the type checkers require it through
+  `dataclass_transform`, on a model whose tenet is static enforcement. The run
+  tested one of two enforcers, close to #36's case A. Separately, a tail note
+  read covjson-reader's source, predicted one difference in how a collection's
+  `parameters` reach its members, and marked it unrun. Running both libraries
+  on one document found a second difference, which the spec settles: a member
+  with its own `parameters` loses the collection's, and `validate` reports an
+  in-scope range as an error (covjson-msgspec #363). Sounding 10 lists a
+  sibling implementation of the same operation among its run targets, and
+  covjson-reader is one outside the repo, which the run deferred. One
+  environment trap: basedpyright skips a file under a dot-directory inside the
+  project root even when it is named on the command line, so typing probes
+  saved beside the report checked nothing until they were copied out of the
+  repo.
+
+  **A second instance for A17.** The first pass ran one side door,
+  `msgspec.structs.replace`. The self-check added `msgspec.convert`, msgpack,
+  `pickle`, `copy.deepcopy`, and a mapping passed at construction. That
+  mapping stays shared with the caller, so a frozen coverage's member changes
+  when the caller mutates its own `dict`, a path the struct's writer never
+  sees.
+
+  **#82 once more.** Finding 3 (`from_numpy` writes Python's printed form for
+  booleans and `datetime64`) shares one root with an open issue on structured
+  elements and an unfiled note on truncation under an explicit `integer`. The
+  report ranked them apart until its self-check, and one issue then took all
+  three (covjson-msgspec #348).
+
+  **A data point for A16.** A test patches five module globals to show that
+  msgspec's native decoder settles a datetime without the regex patterns. The
+  report declined 3f because the patch observes "a value no caller needs".
+  Whether A16's held qualifier would decline it too turns on one case: which
+  path settled a datetime shows in what `resolve` returns only for a
+  seven-digit fraction. The maintainer ruled that 3f fires, because it counts
+  the code's own tests as callers, and the native parse became its own
+  function (covjson-msgspec #356). So the case sits at the edge of A16's
+  qualifier, on the side the maintainer wanted fired.
+
+  **Triage.** HELD: the run, the walk, and this entry are the model's, and the
+  maintainer approved each filing. The A17 instance meets that entry's "second
+  instance" gate, and the A16 data point tests its held target at the edge,
+  so both go to the maintainer.
