@@ -3312,3 +3312,84 @@ contributor's diff). Those two are the only existing non-`self` data.*
   maintainer approved each filing. The A17 instance meets that entry's "second
   instance" gate, and the A16 data point tests its held target at the edge,
   so both go to the maintainer.
+
+- **2026-12-09: covjson-msgspec whole-repo audit, slice 2 (validation,
+  findings, and errors). One review run on #82's uncommitted wording, then a
+  walk.** Review mode over existing code at `5fe737e`, from a saved prompt in a
+  fresh session, like slice 1. The run loaded SKILL.md through the symlink
+  while `fix/plumb-shared-root` carried #82's uncommitted wording (compare the
+  findings' moves, rank the deepest cause first, park a shared cause once), so
+  it read text that is not on main. The walk took each finding, the park, and
+  the side find to the maintainer one at a time.
+  `Corpus: self-plumbed · clean · python · library · active`
+  Fired: 2 (finding 1, headline), 1a (2), 4 (3 and 7), 3f (4), 3d (5), and 1c
+  (6), with one park under 9 (a newer report in an older reader).
+  Unhomed: none.
+
+  **Headline.** Each finding kind's clause, requirement level, and severity are
+  restated by hand in up to five places, and nothing ties a kind to the pinned
+  specification text. So labels drift (an entailed rule called a MUST), keyword
+  MUSTs go unchecked, registry rows lose their tests, and two error rules rest
+  on no clause. `net:` give each finding kind one spec-first record (pinned
+  clause, verbatim quote, label, severity) and drive a test from it. The cause
+  joined an open design issue (covjson-msgspec #212), and its instances went to
+  #195, #203, #335, #364, and #365.
+
+  **Output.** Seven findings, one park, and one side find became eight new
+  issues (covjson-msgspec #364-#371), three issue edits, two comments, and one
+  row dropped from an approved plan. One finding was already an open issue
+  (#306), and the park was dropped.
+
+  **#82's wording in a field run.** Finding 1 ranked the cause first and
+  listed its instances under it, each with its own sounding id (6 four times,
+  10 once), the shape the wording asks for. The self-check's pair test kept
+  findings 3 and 7 apart, because both read process-global state but neither
+  move removes the other. One boundary case: the cause's move exposes some
+  instances (unchecked MUSTs) without removing them, so those stayed separate
+  issues, which the wording's "would remove the other finding" allows.
+
+  **#31 again.** Finding 3 proposed a `__post_init__` guard for the
+  domain-type registry's dead field combinations. The self-check prototyped a
+  sum type that makes them unrepresentable instead (every test and both
+  blocking type checkers passed), and found that the guard leaks on the
+  dependency's floor (covjson-msgspec #367).
+
+  **#81 once more.** The park rested on "no consumer decodes reports across
+  versions today", which the run did not check. `git tag` showed no release,
+  and the park was restated to say which direction of the door is one-way (an
+  older reader given a newer report) before the walk dropped it.
+
+  **A third instance for A17, on a new axis.** Finding 2 ran its side doors on
+  msgspec 0.23 only. On 0.18 to 0.20, inside the declared floor,
+  `structs.replace` skips `__post_init__`, so the same door opens or stays shut
+  depending on the dependency's version. A caller on those releases builds an
+  `Axis` that `validate` passes and `decode` rejects (covjson-msgspec #371).
+  Slice 1's instance found more doors. This one found that a door's behavior
+  can vary across the versions a floor allows, so a side-door run covers the
+  floor as well as the lock.
+
+  **A second inverted read for A20.** Finding 4 said exporting the ordering
+  seam "can wait past 0.1.0" while the code's own tests import it from a path
+  the contributor guide calls internal, and the park read a first release's
+  decode behavior as revisitable. 3f's Boundary, which the run loaded, already
+  says not to park a dead end as a two-way door, and the run still called the
+  fix one that can wait, so the rule in 3f did not reach the reversibility
+  judgment. Finding 6's
+  "additive" held, because a run decoded an added field in today's reader.
+
+  **#84 again.** The prompt's slice boundaries routed one half of a finding to
+  slice 3, though an open issue already owns that raise, and pointed the
+  trusted-index item at "Finding 4's issue", a docs issue. The self-check
+  re-routed both (covjson-msgspec #335 and #368).
+
+  **#36 part A, during the walk.** Finding 7's probe used only inputs that fail
+  an early check, so it measured one branch. Inputs that pass the check showed
+  that the proposed move covers only part of the growth, and the issue was
+  narrowed to that part (covjson-msgspec #370). The breaking input did not
+  discriminate between the branches.
+
+  **Triage.** HELD: the run, the walk, and this entry are the model's, and the
+  maintainer approved each filing. A20's second inverted read meets that
+  entry's gate, and A17's third instance adds the version axis to its target,
+  so both go to the maintainer. The #82 data point goes with #82's PR, labeled
+  as a run on its own uncommitted text.
