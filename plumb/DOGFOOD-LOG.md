@@ -3162,3 +3162,57 @@ contributor's diff). Those two are the only existing non-`self` data.*
   function. The grading is the drafting session's own. The candidate is
   model-authored, so the maintainer holds the merge gate. `Unhomed: none.`
   JOURNEY beat 35.
+
+- **2026-12-09: the same field runs, mined for everything else plumb missed.
+  Four new issues, four watch entries, and two rules for the caller.** The three
+  corpora of the 2026-12-07 entry. A refinement action, not one run. The batch
+  notes behind 3f recorded eleven other patterns, and each was checked against
+  the transcripts before it was routed. Two of the notes' claims failed that
+  check: a test count that no transcript contains, and the claim that plumb's
+  three-beat expansion lost the reader, when in all five sessions the
+  explanation that failed was the session's own walk or summary.
+
+  **Routed to the skill as issues.** A guard chosen over making the state
+  impossible joined #31, on 1a's Move ladder. Parks that rest on a claim no run
+  checked, in all three repos, are #81. Findings that share one root, ranked and
+  parked one at a time, are #82. A lossy view that is the default is #83. In the
+  library it is by design: a date decodes to a `datetime`, and a pass affirmed
+  the documented re-encoding without running it. In the agent service it is by
+  accident: a size cap resampled class-coded pixels before counting them, so one
+  class counted 8,766 pixels with the cap against 344,015 without it, while its
+  share stayed at 3.35% against 3.34%. 5a has no Boundary for a deliberate
+  default, and its Smell names a decode, not a read option. A caller's review
+  policy passed in plumb's arguments ("findings must be user-visible to be worth
+  asking for") became park reasons that the Working note does not list, and the
+  findings held back went to a gitignored notes file: #84.
+
+  **Routed to the caller.** Two patterns were the calling session's, not
+  plumb's, and became rules in the maintainer's own instructions: run plumb
+  again when code-review or ponytail-review changes the design, and explain a
+  defect as a numbered chain of claims the first time it comes up. The chain
+  rule already existed but fired only on the retry. In one agent-service
+  session, the reader answered a chain with "7", the first claim that did not
+  hold.
+
+  **Held at ×1 as watch entries:** A17 (state that arrives by a path the writer
+  never sees), A18 (a check that can fail runs after the first effect), A19 (a
+  catch-all `except` folds a bug into the failure value), and A20 (an addition
+  that breaks no caller, read as a two-way door).
+
+  **Checked and left alone.** In one batch of twelve agent-service runs,
+  sounding 9 never fired, but every run that needed a shape that later additions
+  extend found it, and no closed shape forced a breaking change, so 9's Move
+  gains nothing from the library's "grow without breaking" tenet. A library that
+  raises by default where 1c prefers values is the house style that 1c's
+  Boundary already accepts. `net: finding 1.` closed five passes of one library
+  session, where finding 1 was the change. A protocol member's declared form,
+  read as a promise, came up once, outside any plumb run.
+
+  **Triage.** The four new issues are in lane: in each, a sounding or note
+  covered the shape but did not say what the runs needed. The two caller rules
+  are out of lane. The model drafted every routing, and the maintainer approved
+  each one.
+
+  Unhomed: a finding whose consumer is the model, which sounding 10 cannot run
+  offline. Two agent-service findings stopped at PLAUSIBLE ("this clone has no
+  LLM credentials" and "It depends on the model leaving out `place`").
