@@ -489,6 +489,43 @@ for *misfire-prevention* candidates arriving from a run where plumb was right.
   on. Cite: DOGFOOD-LOG 2026-08-20 (`#27`), JOURNEY beat 33.
 - Cite: DOGFOOD-LOG 2026-08-16 (#110 plan) + its TRIAGED line, JOURNEY beats 26 and 27.
 
+### A15. A keyword with a default is a public path only if every function from the caller to the use passes it on *(×1)*
+Case E of the 3f verification (DOGFOOD-LOG 2026-12-07, a private agent service): the fetch takes
+`get: HttpGet = httpx_get`, but the date check that calls it takes no `get`, so it calls the fetch
+without one. Python evaluates a default once, when the function is defined, so a test that patches the
+module's `httpx_get` does not reach the request. One run on the earlier wording replaced it with a recording fake, which got
+0 calls while live CMR answered. Each function passes 4 on its own, yet the chain is a dead end for a
+caller of the check, and no offline test reaches the line that refuses a date. Neither 3f's Move ("a
+keyword-only parameter with a default") nor the 3f × 4 entry ("can a caller reach that seam?") says
+that each function on the way must pass it on.
+- **Proposed target:** the 3f × 4 entry's question, as "can a caller reach that seam through every
+  function between its public call and the seam?". The shipped text's runs missed case E at that
+  question, not at the Move. One run affirmed the fetch's `get` under 4 ("the shared request path and
+  the `get` seam hold, and 4 is satisfied"), because a caller of the fetch can reach it, though a
+  caller of the check cannot. Another found the gap and parked it, and the third did not mention it.
+  After the edit, rerun cases P and E and the tomli control, because SKILL.md otherwise differs from
+  the last tested copy only by group 3's headline (DOGFOOD-LOG 2026-12-07, "Rerun on the shipped
+  text"), and the control is the only check that the wider question does not over-fire. Three runs of
+  case E cannot show that the edit restored the catch, because the earlier wording's 2 of 3 against
+  the shipped text's 0 of 3 is already p = 0.2.
+
+### A16. A path the code's own tests use shows a caller's need only when the value reaches a caller *(near-miss ×1, misfire ×0; WATCH)*
+The tomli control of the 3f verification (DOGFOOD-LOG 2026-12-07, "Rerun on the shipped text"; tomli
+2.5.0, external): the fuzzer, the code's own test, replaces the private `tomli._re.cached_tz` with its
+unwrapped function (`fuzzer/fuzz.py:14`) so that "the same lines of code run on a given input
+consistently". 3f's opening reads a path that only the code's own tests have as a caller's need ("a
+caller's tests will need it too"), and its Boundary says such a path "is not speculative flexibility".
+One of the control's three runs weighed the patch and declined it by 3f's title instead: "No real
+caller needs it, so it isn't a 3f finding". The two readings part here because the cache changes nothing
+a caller passes in or gets back, while case P's clock shows in the `elapsed_seconds` a caller gets back.
+The other two did not mention the patch, so the record is one run that weighed the case and got it right.
+- **Proposed target, held until a first misfire:** 3f's opening, as "(a caller's tests will need it too,
+  when the value reaches a caller: one it passes in or gets back)", the Boundary's restatement of that
+  evidence replaced by a pointer to the opening ("Without the evidence the opening names, 3f does not
+  fire"), so the qualifier lands in one place, and the tomli patch recorded as a correct-negative in
+  EXAMPLES.md 3f, per A14's held clause. Held because misfires are ×0, and A14 counts one instance as a
+  watch.
+
 ---
 
 ## B. Combine dossier: merge candidates (assembled, NOT executed)
@@ -580,7 +617,7 @@ comparison: cold-in-self / hot-elsewhere = **bias-suppressed → keep**; cold-in
 |---|---|---|---|---|
 | **2** outcomes-as-values | fired, ~never *headline* | fired (sentinel, bare returns) | **HEADLINE ×4** (gen-3 Go & real-4 Rust Boundary; titiler `temporal`; earthaccess collapse×7) | **keep; bias-suppressed *as a headline*** — cold-headline in self, hot-headline on error-values langs + external. Re-rank up at the combine. |
 | **17** locality | fired ×1 (`zarr`) | **fired** (gen-2 feature envy) | — | off-self fire → no longer "×1"; `[combine? 9/10]` call still open |
-| **14** trivial-path | affirm-only | did-not-drive | affirm-only (earthaccess shell) | cold-*driving* in both → **merge candidate** (fold into 5 / rider), **not a cut** |
+| **14** trivial-path | affirm-only | did-not-drive | affirm-only (earthaccess shell) | cold-*driving* in both → **merge candidate** (fold into 5 / rider), **not a cut** · **reversed 2026-12-07 → facet 3f** (Section C-batch promotion review, 2026-12-07) |
 | primitive-obsession | **cold (bias-invisible)** | HOT (TS, Java, Go) | HOT (earthaccess `strategy:str`, titiler `temporal:str`, real-4 no-`Request` type) + correct-negative (pydantic `h_units`) | **bias-suppressed → PROMOTE** (new sounding 18) |
 | sound-typing | cold | — | fired ×3 mech (earthaccess return-`Any` / `Literal\|Any` / two-shape); parked-correctly (titiler `Any`-at-edge) | **bias-suppressed → PROMOTE** (new sounding 19), bound vs 3/16 |
 | CQS | cold | — | STRONG (earthaccess `_get_credentials`, `__repr__`); near-silent-*contrast* (titiler `bounds`) | **bias-suppressed → PROMOTE** (new sounding 20), bound vs 6/9 |
@@ -675,6 +712,23 @@ comparison: cold-in-self / hot-elsewhere = **bias-suppressed → keep**; cold-in
   rather than pre-suppressing earned probes. Count moved 17 → 20, and the batch **swapped the
   sanctioned-additions membership**: immutability + testability folded OUT, primitive-obsession + CQS in
   (sound-typing landed as already planned) — the §E3 "~19" reconciliation now resolves on evidence, not count.
+
+**Promotion review, 2026-12-07: 14 (the rider on 2) → facet 3f, no dead ends.** The combine demoted 14
+because it "only ever affirmed a thin convenience shell, never driving a finding of its own", but that
+drive-rate counted fires of the rider, not occurrences of its shape. About 150 field runs on three repos
+outside the corpus it was demoted on, one of them external (titiler-cmr), answer both of the batch's
+axes.
+
+- **Bias artifact? Yes: suppressed.** The shape recurred in all three repos (e.g., a clock only the
+  library's own tests could inject), and no run cited the rider. When plumb reached the shape, it filed
+  it under 3b, 4, or 2 and parked it. Three of those parks were later reversed, and another let a bug
+  through.
+- **Distinct probe? Yes: the Move is new.** Without 3f, 0 of 3 blind runs raised the private clock, and
+  all three affirmed it under 4 as "injected". With 3f, 3 of 3 raised it and moved to make it public. A
+  private injection satisfies 4's Move, and 3b's Move points toward hiding, so neither reaches the fix.
+  Zero of 3 bounds the old set's catch rate at 63% (95% upper bound).
+- Cite: DOGFOOD-LOG 2026-12-07 (each shape and park, a case both arms missed, and the limits), JOURNEY
+  beat 35.
 
 ---
 

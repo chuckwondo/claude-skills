@@ -10,8 +10,8 @@ they're durable and portable across machines, and symlinked into
   design-time guide. Reviews a diff, plan, or design for *shape* (are outcomes
   modeled as values? do names encode shape? is it decoupled?), at the altitude
   above `ponytail-review` (over-engineering) and `code-review` (bugs). Principles
-  are called *soundings*; the all-clear is "Plumb is true." The sounding set has
-  converged to **10 grouped soundings (19 facets)**; see
+  are called *soundings*; the all-clear is "Plumb is true." SKILL.md groups
+  related soundings, and each facet has its own id (e.g., `3f`). See
   [plumb/EXAMPLES.md](plumb/EXAMPLES.md) for a worked example per facet and
   [plumb/REFERENCES.md](plumb/REFERENCES.md) for the verified bibliography.
 

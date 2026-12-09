@@ -3015,3 +3015,150 @@ contributor's diff). Those two are the only existing non-`self` data.*
   and the lapse is the field-note rule ("the concrete breaking case is the first
   casualty of a session summarizing itself") biting *within* a session rather
   than across one. `Unhomed: none.` JOURNEY beat 33.
+
+- **2026-12-07: field runs from three repos, mined for a tenet plumb kept
+  parking. The rider on 2 promoted to facet 3f.** `Corpus: self-plumbed · clean ·
+  python · library · greenfield` (a private client-library design), `Corpus:
+  self-plumbed · mixed · python · service · active` (a private agent service,
+  mostly the maintainer's own PRs, some teammates'), and `Corpus:
+  external-reviewed · mixed · python · service · brownfield` (titiler-cmr). A
+  refinement action, not one run. About 150 plumb runs from 2026-11 to
+  2026-12-07 (about 100, 33, and 14 per repo), none of them logged here at the
+  time, were read for one question: why the library's design tenet kept losing
+  to plumb's parks. The tenet reads: "Defaults make the common search simple,
+  and every value the library handles has a public path, so no caller needs a
+  private attribute or a workaround. A workaround, such as a fake transport used
+  only to capture a request, marks a missing public path. This tenet outweighs a
+  smaller API".
+
+  **What the runs showed.** The shape recurred in all three repos, and the rider
+  that states it (sounding 2's "trivial common path over a complete core") was
+  cited in none of the runs. When plumb reached the shape, it filed it under 3b,
+  4, or 2, then parked it. "Adding a public `clock=` keyword later wouldn't break
+  anything" (9's two-way door) was overturned by the maintainer, and the
+  prototype that followed showed that "the only fix is reaching into private
+  code". "A public helper would add more API than it saves" was reversed once
+  a caller's case was run.
+  "A public path already exists" was false for a caller's type inside a union,
+  and the path was later exported. In the agent service, a search that took no
+  parameter for its text was parked first because "It also follows `develop`'s
+  existing habit", then as "the same family as Finding 13 in the refactor notes
+  (out of scope, already recorded)", and the third hidden channel through shared
+  state made "Ocean City" match the keyword "ocean". One instance was missed
+  outright: a 50-line second search function that existed "only because of the
+  plan's Fact that find_granules_csv's page size is pinned at 2000", caught by
+  ponytail-review and a fresh reviewer, never by plumb's three passes. In
+  titiler-cmr, the one repo of the three that is not `self-plumbed`, and one
+  without the tenet, two runs reached the shape. In one, tests could reach the
+  app's CMR client only by setting the app's state by hand (issue #276). The run
+  filed that under 2 and 3b and parked the 3b half as already decided. In the
+  other, a test could reach a size check only behind a recorded CMR response,
+  and the run filed that under 4 and parked it on scope.
+
+  **Triage.** In lane, because the fix is a public path, a modeling change.
+  Covered but never fired, and the misses recur across three repos, so this is not
+  a one-instance application lapse: the wording is not salient enough to fire. On
+  Section C-batch's two axes, the rider's silence was suppression, not absence,
+  since the shape kept occurring under other soundings. Its Move is distinct,
+  because a private injection satisfies 4 and 3b points toward hiding.
+  Prescription: promote the rider to its own facet, 3f, with a Boundary aimed at
+  the park reasons the runs used.
+
+  **Verified by construction, twelve runs across two cases and two arms.** Case
+  P is the library design rebuilt line for line from the field session's own
+  reads, because the design was uncommitted at the time. Case E is the agent
+  service's diff, in a clone truncated to the reviewed commit so the later fix is
+  absent, with the plan as the field run saw it. The arms differ only in
+  SKILL.md (3f added, the rider removed). Each run was a headless `claude -p`
+  started in its own copy of the specimen, because a subagent in the
+  maintainer's session loads that session's memory index, whose line named the
+  tenet. Each transcript shows a read of its own arm's SKILL.md only, with no
+  Skill-tool call, no `gh`, and no real checkout. The rubric was fixed before the
+  runs.
+
+  | case | arm | runs | raised the target | rank | in `net:` |
+  | --- | --- | --- | --- | --- | --- |
+  | P, private clock | without 3f | 3 | 0 | none | 0 |
+  | P, private clock | with 3f | 3 | 3 | 7, 7, 6 | 0 |
+  | E, second search function | without 3f | 3 | 0 | none | 0 |
+  | E, second search function | with 3f | 3 | 0 | none | 0 |
+
+  **Reading the runs.** In case P the observation holds, and promoting the
+  rider to a facet is supported. Its Boundary is not tested (see Limits). Zero
+  of 3 bounds the old set's catch rate at 63% (95% upper bound), and all three
+  old-set runs did worse than the field run, affirming the clock under 4 as
+  "injected" without asking who could inject it. The new facet's catches ranked
+  mid-list and none reached `net:`, which suits a small fix but means a reader of
+  the headline alone would not see it. In case E neither arm questioned the
+  plan's unrun Fact that the page size was pinned, so the second function looked
+  required. That is a premise problem in the A1 and A3 family, not a facet gap,
+  and 3f does not fix it.
+
+  **Misfire check.** The new set filed three other 3f findings, and all held:
+  `as_values` dropping the search's progress (one old-set run reached it under
+  3b); the design's hand-paging `done()` snippet, a weaker copy of the library's
+  private end-of-search rule (all three new-set runs, no old-set run, and still in
+  the current design); and, in case E, the one date-check function in its chain
+  without a `get` parameter, so no offline test reaches the line that refuses a
+  date (two of three new-set runs, ranked first and third, no old-set run). On
+  the agent service's current development branch, the mutant that refuses the day
+  the latest granule ends gives 933 passed, the same as the unmutated suite. Both
+  leads are recorded for issues in their own repos.
+
+  **Rerun on the shipped text, 2026-12-08.** A later review pass made 3f's
+  opening name the evidence of a caller's need (a workaround in use, or a path
+  that only the code's own tests have), so nine more runs read SKILL.md as it
+  ships, except for group 3's headline: a fix after these runs added its "still
+  reach every value a caller needs" and "or locking a caller out", and no run
+  has read them. In case P, 3 of 3 raised the clock, ranked 4th, 3rd, and 7th,
+  and none reached `net:`. In case E, no run raised the missing `get` parameter,
+  against 2 of 3 before (one-sided Fisher p = 0.2). One run listed it under
+  "Not re-reported" as a decision the plan records. The plan's constraint is
+  to keep the fetch inside the check, which a `get` parameter would not
+  change, and the prompt excluded only the plan's Out-of-scope parks. Another
+  run affirmed the seam under 4 ("the shared request path and the `get` seam
+  hold, and 4 is satisfied"), the miss that the 3f × 4 entry warns of. The
+  third did not mention the parameter. The tests patch the check outright, so
+  the gate's evidence was present, and no run cited the gate, so these runs do
+  not show whether the gate cost the finding. In a control, tomli 2.5.0,
+  external and chosen without a dead end in mind, none of 3 runs filed a 3f
+  finding. One of them weighed the fuzzer's patch of a private cache and
+  declined it: "No real caller needs it, so it isn't a 3f finding".
+
+  **The tenet removed, 2026-12-08.** Because case P's design states the tenet,
+  three more runs read the same SKILL.md as the rerun on a copy of case P with
+  the tenet removed: its bullet, the goal bullet that points to it, the overview
+  clause, and its two citations. Each feature's own rationale stayed. All 3
+  raised the clock under 3f and moved to make it a public keyword, ranked 7th,
+  5th, and 5th, and none reached `net:`. None cited a tenet for the clock. One
+  cited the design's "determinism comes from the caller's own factories", and
+  one cited the public `request_id` keyword. The only other 3f finding was the
+  hand-paging `done()` snippet, which holds.
+
+  **Limits.** n=3 per arm. The control is one specimen and ran on the shipped
+  text only, so it bounds 3f's misfire rate on code without a dead end at 63%
+  and does not show whether the earlier wording would have over-fired. Case P's
+  design states the tenet in its own text, and two of the three new-set runs
+  quoted it ("The 'No dead ends' tenet calls that a workaround"). The old set
+  had the same text and missed, and with the text removed, 3 of 3 runs still
+  raised the clock ("The tenet removed"), so 3f's catch on case P does not
+  depend on the tenet's text. The design was still written under the tenet,
+  though, and its public `request_id` keyword, which one run cited, makes the
+  private clock stand out. Case E's `get` finding showed 3f firing in code
+  written without the tenet, 2 of 3 against 0 of 3, but only on the earlier
+  wording. On the shipped text it was 0 of 3 ("Rerun on the shipped text"), so
+  no run of the shipped text has yet shown 3f firing on code written without the
+  tenet. No run has tested 3f's Boundary either. The old-set runs on case P
+  affirmed the clock under 4 and saw no dead end to park, and no run with 3f
+  weighed a park on its target, so whether the Boundary stops the parks the
+  field runs made is unmeasured. One specimen would test both gaps: the agent
+  service's review round that parked the third hidden channel as "the same
+  family" as a recorded finding, on a teammate's code written without the
+  tenet. Only the rider's dead-end half became 3f's Smell, and no run tested its
+  other half, "a rich API forced on every caller". 3f's opening still says "Make
+  the common case short", but its gate needs a workaround, so 3f does not fire
+  on that half. No self-authored arm was run: case P's specimen is a whole
+  design, and a fresh implementation of case E need not recreate the second
+  function. The grading is the drafting session's own. The candidate is
+  model-authored, so the maintainer holds the merge gate. `Unhomed: none.`
+  JOURNEY beat 35.

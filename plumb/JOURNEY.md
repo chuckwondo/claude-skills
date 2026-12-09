@@ -1112,13 +1112,44 @@ with CxC is acceptable, and links point to the GitHub repo.
   limits sections, and not one of them asked whether the arms could detect the thing they were
   looking for; the maintainer asked in one sentence.
 
+### 35. (this session, 2026-12-07) A rider demoted for never driving a finding was being parked under other names
+
+- **Believed:** the combine rightly demoted "trivial common path over a complete core" to a
+  rider on 2, because it "only ever affirmed a thin convenience shell, never driving a finding of
+  its own". A low drive-rate read as low importance.
+- **Broke:** about 150 field runs on three repos outside the corpus it was demoted on, two of
+  them the maintainer's own. In a client library whose maintainer had made "No dead ends" a
+  design tenet, plumb kept reaching the shape under 3b
+  or 4 and parking it ("Adding a public `clock=` keyword later wouldn't break anything"), and the
+  maintainer kept overturning the parks. In an agent service with no such tenet, a park of the same
+  shape let a bug through. The rider was cited in none of the runs. Rebuilt and re-run blind, the
+  old sounding set missed the private clock 3 times out of 3, each run affirming it under 4 as
+  "injected".
+- **Corrected:** the rider became facet 3f, "No dead ends: a public path to every value a caller
+  needs". Its Smell lists the workarounds that mark a dead end, and its Boundary answers the park
+  reasons the runs used: a smaller API, "it has one caller", "it can be added later", and "the same
+  family". Re-run with 3f, 3 of 3 raised the clock. The second rebuilt case, a function that existed
+  only because another fixed its page size, failed in both arms, because every run accepted the
+  plan's unrun claim that the size was pinned. DOGFOOD-LOG 2026-12-07 contains the other results and
+  what the runs do not show.
+- **Lesson:** a drive-rate counts a probe's fires, not its shape's occurrences. The shape kept
+  occurring and was filed under other soundings and parked, so the rider's silence measured its
+  salience, not its importance, and beats 1 and 2 (never read a metric the corpus or the wording can
+  bias) govern a demotion as much as a cut. And a rule without its own id is not cited: the
+  output line names a sounding by id, and a rider has none, so a run that reached the shape filed
+  it under the host sounding or a neighbor, whose Boundary then let it park.
+- **Provenance:** user-caught at the root. The maintainer stated the tenet, overturned the parks,
+  and asked for the field runs to be mined. The model mined them, proposed the facet, and built the
+  verification, and one lead it first read as a dead end turned out, on checking, to be a public
+  path the code had chosen to skip. The failed second case is reported, not dropped.
+
 ## The transferable method
 
 *The checklist for building any skill that encodes **judgment** rather than a mechanical check,
 distilled from the beats above. Finalized 2026-07-24 at beat 20; the *sustain* phase then grew from the
 feedback-loop work, beat 21 adding step 16 (open the loop) and beat 22 step 17 (close it), without
-disturbing the twenty-beat distillation. The guide-mode watch-candidate (beat 19) remains open as a
-possible later beat.*
+disturbing the twenty-beat distillation. Beat 35 later widened steps 2 and 10, after a demotion slipped
+between them. The guide-mode watch-candidate (beat 19) remains open as a possible later beat.*
 
 Two through-lines run under every step. The first is **the spine** (stated at the top of this file):
 a judgment tool has to be built by the method it embodies, so each phase below is one of plumb's own
@@ -1137,7 +1168,8 @@ reputation" is a step here, not a footnote.
    you wrote *while applying the skill* measures importance times how-often-this-corpus-sins, and the
    second factor is near zero for the sins you avoid: a cold probe looks unimportant when it is
    *pre-avoided*. Do not average the confound away; **stratify** by it, and **freeze** every cut
-   decision in writing until the corpus is representative.
+   decision in writing until the corpus is representative. That covers a demotion as much as a cut, and
+   a probe's wording can bias the metric as much as the corpus can (beat 35).
 3. **Add a deductive sweep for what runs can never show** (beats 3, 4). An inductive method is silent
    about the probes you *do not have*. Walk the field's canon to ask "is there a probe for each known
    principle?", independent of your code and so immune to its bias. Keep both finders: the inductive
@@ -1173,7 +1205,8 @@ reputation" is a step here, not a footnote.
     menu, the *axis the menu is built on* is itself a claim that can be wrong, and a menu is a
     comfortable place to hide an unexamined frame because it looks like deference. (The count dial was
     the artifact; the real axis was distinctness. Group distinct probes under one headline; fold only a
-    probe with no new Move of its own.)
+    probe with no new Move of its own. A probe kept as a rider, with its Move but without an id, is
+    folded too, because a run cites a rule by its id (beat 35).)
 11. **A canonical term is a reference, not a label; and verify every citation, do not recall it**
     (beats 13, 14, 16). Lead with a transparent name the reader meets cold; cite the term-of-art in the
     body where a gloss can catch it, because a loose cite is worse than none (a reader who knows the
