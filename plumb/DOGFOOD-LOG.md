@@ -3393,3 +3393,146 @@ contributor's diff). Those two are the only existing non-`self` data.*
   entry's gate, and A17's third instance adds the version axis to its target,
   so both go to the maintainer. The #82 data point goes with #82's PR, labeled
   as a run on its own uncommitted text.
+
+- **2026-12-09: the fix for #82, verified on three cases before it landed, and
+  landed on a reading the rubric had not fixed in advance.**
+  `Corpus: external-reviewed · mixed · python · service · brownfield`
+  (titiler-cmr), `Corpus: self-plumbed · clean · python · library · greenfield`
+  (a private client library), and
+  `Corpus: self-plumbed · mixed · python · service · active` (a private agent
+  service). A refinement action, not one review run. Thirty-three headless runs
+  graded the drafts of the fix. PR #87 landed arm 5's wording plus one sentence
+  and closed #82.
+
+  **Setup.** Each run was a headless `claude -p` started in its own copy of a
+  specimen, so no project memory loaded. The specimen was rebuilt from git
+  objects as the field run saw it, with every later ref and object pruned, and
+  the run read only its own arm's copy of plumb. Arm 1 is plumb before the fix,
+  and each later arm changes the leverage note's wording. Each bar was written
+  before the runs it graded, except that case R's arm-1 runs ran under the first
+  rubric and were graded against the bar for #82 afterwards.
+
+  **The tripwire, and the split.** The rubric was first written for #81, #82,
+  and #84 together, on one case. Case R is titiler-cmr #374 as its field run saw
+  it. That run parked the root, a request's `temporal` that stays a string only
+  some call sites parse, as "isn't worth an issue". On arm 1, only 1 of 3 runs
+  parked the root, because all three ran the open-start shapes and found the 500
+  that the field run never ran (`../2024-01-02T00:00:00Z` with `sel={datetime}`,
+  later titiler-cmr #380). So the case could not verify a fix for #81, and the
+  tripwire split the work. This round verified #82 alone, and #81 and #84 wait
+  for cases that reproduce them. On the measure #82 needs, the case did
+  reproduce, because 0 of 3 runs ranked the root as one finding by everything it
+  produces.
+
+  **Case R, six wordings.** The bar for #82: one item identifies the root and
+  lists the open-start 500 under it as an instance, the root ranks at or above
+  every item it produces, and anything filed for them is one issue for the root.
+
+  | arm | wording | R passed |
+  | --- | --- | --- |
+  | 1 | before the fix | 0 of 3 |
+  | 2 | trace upstream to a shared cause, and park it once | 0 of 3 |
+  | 3 | arm 2, plus compare the findings' moves in pairs | 1 of 3 |
+  | 4 | arm 3, plus repeat on the cause found, deepest first | 2 of 3 |
+  | 5 | arm 4 without the leverage note's two examples | 3 of 3 |
+  | 6 | arm 5, plus the 3f sentence and a reworded pair test | 2 of 3 |
+
+  In arm 2, no run compared two findings' fixes. Two runs each traced two
+  findings upstream separately and filed each where it stopped, and one of them
+  filed two issues whose moves are one fix, a typed `temporal`. In arm 3 the
+  comparison fired in all three runs, each listing instances under a cause with
+  their own sounding ids, which no earlier run did, so the output format was not
+  the blocker. But two runs stopped at a nearer cause whose move fits in or near
+  the PR (the parser's return type, and a dependency that handles one of its
+  three outcomes) and parked the request-edge root apart, ranked below it. Arm 4
+  repeats the comparison on the cause found, reports the deepest cause even when
+  its move lies outside the change, and lists a move inside the change under it
+  as a stopgap. Every arm-4 run ranked the root first and filed one issue. The
+  near miss put the open-start fix in the root's stopgap code but left its
+  finding as a separate item. No run chased the cause past parsing `temporal`
+  once at the edge. Arms 3 and 4 were tuned on R, so the wording needed a
+  held-out case.
+
+  **Held out, P2.** Arm 5 removed the leverage note's two examples, because they
+  described the other two field cases in #82. Case P2 is the client library's
+  commit that added two hand-written lists, one of union definitions and one of
+  merged definitions. Its bar asked for a cause that derives that decision from
+  the schema, the maintainer's later fix, with at least two of the three field
+  findings under it. Arm 1 passed 0 of 3, so the case was valid, and arm 5
+  passed 0 of 3. Runs on both arms rejected the root on the library's own
+  evidence, because one of its design records merges two definitions by choice
+  although their keys tell them apart. On a near cause, one item that folds all
+  three field findings whatever its move, the arms tied at 1 of 3. All six P2
+  runs also read the library's real schemas from outside the specimen, because
+  nothing yet confined their reads. Two listed a directory with a config from
+  after the redesign, and no run read it (transcripts checked).
+
+  **Held out, P3.** P2 could not separate the arms, so P3 replaced it in the
+  landing rule. The maintainer approved that after P2's result and before any P3
+  run, and the reason applies to both arms. From P3 on, the prompt confined
+  reads to the checkout, the scratchpad, and the plumb directory. Case P3 is
+  round 2 of the review of the agent service's PR. Its bar asked for a typed
+  outcome for the place lookup (matched by name, matched by country only, or not
+  found), with at least two of five known instances under it. Arm 1 passed 0 of
+  3, so the case was valid, and arm 5 passed 0 of 3, because no run on either
+  arm gave the lookup that outcome. Every run handled the country fallback
+  apart. A reading defined after the runs measured the shape that #82 asks for
+  instead: the top item identifies a cause, lists other findings under it as
+  instances, and parks or files it once. On that reading, arm 1 passed 0 of 3
+  and arm 5 passed 3 of 3, and the cause's move removes every instance a run
+  listed under it. One arm-1 run shows the failure in one line, because its
+  closing insight says "The top two findings have the same root" and its report
+  ranks the two apart. The arm-5 causes differ from the bar's root and from each
+  other. One of them is round 1's field finding, which the request said not to
+  re-raise and the runs could not see.
+
+  **Landing.** The landing rule, fixed before the runs, asked for at least 2 of
+  3 on R and on P3 with every listed instance valid, and P3's 0 of 3 failed it.
+  The maintainer landed arm 5 anyway, on the reading defined after the runs, and
+  the description of PR #87 states both readings.
+
+  **Reviews before the push.** Plumb's first pass on the diff found that 3f's
+  verdict, "the trigger to fix it", had become a pointer to a note that parks a
+  shared cause once, so the field run's "same family" park would pass again. It
+  added "Fix a dead end (3f) whose workaround recurs in the change rather than
+  park it." to the park note. No case parks a recurring 3f workaround, so that
+  sentence is unrun. The second pass found that the pair test recognizes a cause
+  only when it is one finding's own move, and reworded it to ask "what one
+  change would remove both", counting a cause "even when neither finding
+  proposed it". Arm 6 ran that wording. R fell to 2 of 3, and its one failure
+  was the only run in arms 5 and 6 with a root wider than the bar's ("Datetimes
+  cross both edges as raw `str`"). On P2's near cause it passed 1 of 3, as arms
+  1 and 5 did, and in two of its folds the cause's move does not remove the
+  folded finding. Its keep condition failed, so the pair test went back to arm
+  5's wording. The third pass found nothing structural. Then ponytail-review cut
+  one clause from the first pass's sentence, and code-review's five nits were
+  all declined.
+
+  **A field run.** Slice 2 of the covjson-msgspec audit loaded arm 4 through the
+  installed skill's symlink while the drafts were being edited, and it ranked
+  one cause first with five instances under it. Its own entry, "covjson-msgspec
+  whole-repo audit, slice 2", records the run. It is one run with no baseline,
+  on arm 4, whose examples were still in the text.
+
+  **A defect found on the way.** Run R-a2-1 found that a titiler-cmr timeseries
+  route rejects its own documented list of instants when `sel` uses
+  `{datetime}`. `POST /xarray/timeseries/statistics` with
+  `temporal=2024-01-01T00:00:00Z,2024-02-01T00:00:00Z` and `sel=time={datetime}`
+  returns an HTTP 400 response before any CMR call. The run's offline probe
+  reproduced it on the PR and on titiler-cmr's `main` branch as of 2026-12-08.
+  The same defect returns an HTTP 500 response on production and staging, both
+  on v1.1.8 (checked 2026-12-10). Issue titiler-cmr #399 records it.
+
+  **Limits.** n=3 per arm. Zero of 3 bounds a pass rate at 63% (95% upper
+  bound), and on P3's reading defined after the runs, 0 of 3 against 3 of 3
+  gives a one-sided Fisher p of 0.05, the smallest that three runs per arm can
+  give. Arms 3 and 4 were tuned on R, so arm 5's 3 of 3 on R does not show that
+  the wording generalizes, and the held-out evidence for it is that one reading
+  of P3. P2's runs read files outside their specimens. The 3f sentence in the
+  park note is unrun, and arm 6 did not run on P3, the case where arm 5 went 3
+  of 3. The grading is the drafting session's own, and the wording is
+  model-authored, so the maintainer holds the merge gate.
+
+  **Triage.** In lane, as the entry "the same field runs, mined for everything
+  else plumb missed" routed it. Landed as PR #87, which closed #82. Issues #81
+  and #84 still need cases that reproduce them. `Unhomed: none.`
