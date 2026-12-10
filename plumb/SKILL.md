@@ -283,8 +283,9 @@ and 3f makes sure *that* a value a caller needs is reachable. It outweighs a sma
 API, so "it has one caller" is not a reason to remove the path that replaces a
 workaround. And "it can be added later without breaking anyone" (9) counts only the
 author's cost: while a workaround is in use, the caller pays now, so do not park a
-dead end as a two-way door. A workaround that recurs within one change is the
-trigger to fix it, not a "same family" park. That evidence also separates 3f from
+dead end as a two-way door. A workaround that recurs within one change is one
+finding with one cause (see the "Measure that leverage" note), not a "same
+family" park. That evidence also separates 3f from
 over-engineering, because a path that a workaround or the code's own tests already
 use is not speculative flexibility. Without that evidence, 3f does not fire, and the
 smaller API stands.
@@ -573,13 +574,28 @@ phoning home.
   sets the rank, not the size of the local wrongness. Trace against a second target
   too: the work's own *charter* (the issue's stated motivation), since a diff can be
   flawless in *what it does* and still under-deliver the issue it claims to close, and
-  a half-delivered charter is itself a leverage finding. The same trace splits *fix*
+  a half-delivered charter is itself a leverage finding. Trace upstream as well,
+  to a cause that several findings share. Each finding's own trace stops at its
+  own cause, so compare the findings before ranking them: for every two whose
+  moves change the same type, value, or function, ask whether one move would
+  remove the other finding. If it would, that move's finding is the cause and the
+  other is one of its instances. Then ask the same of the cause, against the other
+  findings and against any move you set aside as out of scope, because a cause
+  near the diff is often an instance of a deeper one. Report the deepest cause as
+  one finding, ranked by everything it produces even when its move lies outside
+  the change, and list each instance under it as evidence, with its own sounding
+  id, because ranking each instance by its own cost leaves the cause below the
+  symptoms it keeps producing. A move inside the change that removes some of the
+  instances goes under the cause as a stopgap, not above it. The downstream trace
+  also splits *fix*
   from *note-and-park*, and a park has two reasons. *Unreachable*: the bad state
   has no path to a consumer (a lone trusted constructor already upholds it), so
   name it and give the cost-vs-risk in a line. *Out-of-scope*: the defect is
   reachable and load-bearing, but the fix lives outside the change's agreed
   boundary (a sibling module's crash on the same input the new rule flags); park
-  it to a *filed follow-up issue*, a routed action, not a note that rots.
+  it to a *filed follow-up issue*, a routed action, not a note that rots. Park a
+  shared cause once, as one issue for the cause, not one per instance. Fix a
+  dead end (3f) whose workaround recurs in the change rather than park it.
 - Prefer the change that makes an illegal state *unrepresentable* over the one that
   adds a guard.
 - Judge against the ideal, not the incumbent. A widespread bad pattern is a bigger
