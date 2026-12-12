@@ -23,10 +23,13 @@ linked original is recognizable.*
 
 ---
 
-## 1. Correct by construction
+## correct-by-construction
 
-### 1a. Make illegal states unrepresentable
+**Correct by construction.**
 
+### illegal-is-impossible
+
+**Make illegal states unrepresentable.**
 Three examples: a lifecycle modeled as a flat bag of independently-settable
 fields, an invariant pairing left merely checkable rather than impossible, and a
 typestate token expected to hold across a process boundary it cannot cross.
@@ -266,8 +269,9 @@ create-if-absent (which silently re-seeds the state the typestate forbids).
 2026-07-25 (guide/plan mode; icechunk `open_or_create` vs `open` behavior
 run-verified).*
 
-### 1b. Model the domain with types, not primitives
+### not-stringly-typed
 
+**Model the domain with types, not primitives.**
 *Python. External audit: earthaccess.*
 
 In the earthaccess library, `login` selects an authentication strategy from a
@@ -342,8 +346,9 @@ the two.
 *Source: [earthaccess/auth.py#L111-L153][src1] @ bbbced0b (external,
 2026-07-21).*
 
-### 1c. Model outcomes as typed values
+### outcomes-are-values
 
+**Model outcomes as typed values.**
 *Python. External audit: titiler-cmr.*
 
 In titiler-cmr, a temporal query string can be an instant or an interval, but
@@ -442,8 +447,9 @@ interpolated_xarray_ds_params(parse_datetime("/2018-03-18T12:31:12Z"))
 [dependencies.py#L307][src3] (the crashing consumer) @ 5101ef06 (external,
 2026-07-21; the failure was constructed and run).*
 
-### 1d. Totality: handle every case
+### no-case-left-behind
 
+**Totality: handle every case.**
 *Java, with a Go note. Generated fixtures.*
 
 A status-description method in the generated order service handles three
@@ -508,8 +514,9 @@ languages, not as a property the types uphold.
 *Source: gen-2 Java order-lifecycle (generated); gen-3 Go `spend` CLI,
 2026-07-21 (generated, the language-flip case).*
 
-### 1e. Sound typing: no lies to the checker
+### dont-hoodwink-the-checker
 
+**Sound typing: no lies to the checker.**
 *Python. External audit: earthaccess.*
 
 An earthaccess type alias unions a `Literal` of parser names with `Any`. Because
@@ -606,9 +613,10 @@ _PROJECTION: Final = {"float": float, "integer": int, "string": str}
 projected = self.values_as(_PROJECTION[self.data_type])
 ```
 
-The second is sound, and 1e correctly stays quiet on it: the values are
-homogeneous callables, the key type is annotated, and nothing is consumed as a
-type argument, so the table keeps the exhaustiveness a `match` would give.
+The second is sound, and `dont-hoodwink-the-checker` correctly stays quiet on
+it: the values are homogeneous callables, the key type is annotated, and nothing
+is consumed as a type argument, so the table keeps the exhaustiveness a `match`
+would give.
 
 ```python
 # covjson_msgspec/range.py, accepted in the same file
@@ -629,8 +637,9 @@ forms verified by running `mypy --strict`).*
 
 ---
 
-## 2. One source of truth
+## one-source-of-truth
 
+**One source of truth.**
 *Python. Self-authored: covjson-msgspec.*
 
 In the covjson-msgspec OpenAPI bridge, the members of the top-level
@@ -672,10 +681,13 @@ also lowers its coupling.
 
 ---
 
-## 3. Focused parts, clean seams
+## good-fences
 
-### 3a. Low coupling, clean boundaries
+**Focused parts, clean seams.**
 
+### imports-flow-downhill
+
+**Low coupling, clean boundaries.**
 *Python. External audit: zarr-python.*
 
 In zarr-python, a function in the array-metadata module reaches upward into the
@@ -734,8 +746,9 @@ longer needed. The fix is the move, not a rewrite of the logic.
 *Source: [src/zarr/core/metadata/v3.py#L96][src5] @ 13279cac (external,
 2026-07-10/11, brownfield).*
 
-### 3b. Encapsulation: expose intent, hide representation
+### hide-the-how
 
+**Encapsulation: expose intent, hide representation.**
 *Python. External audit: earthaccess.*
 
 In earthaccess, the domain object returned to users *is* the raw CMR JSON:
@@ -783,8 +796,9 @@ representation can change without touching any caller.
 *Source: [earthaccess/results.py#L323][src6] (`DataGranule`, subclassing
 `CustomDict` at L25) @ bbbced0b (external, 2026-07-21).*
 
-### 3c. Cohesion: one concern per unit
+### one-job
 
+**Cohesion: one concern per unit.**
 *Java. Generated fixture.*
 
 A single `OrderService` in the generated sample does placing, paying, shipping,
@@ -837,8 +851,9 @@ construction reinforce each other rather than pulling apart.
 
 *Source: gen-2 Java order-lifecycle service, 2026-07-20 (generated).*
 
-### 3d. Keep behavior near the data it uses most
+### functions-follow-fields
 
+**Keep behavior near the data it uses most.**
 *Java. Generated fixture.*
 
 `describeStatus` lives on the service, but every field it touches belongs to the
@@ -889,8 +904,9 @@ would also make it exhaustive) turns a reach-across into a local computation.
 
 *Source: gen-2 Java order-lifecycle service, 2026-07-20 (generated).*
 
-### 3e. Command-Query Separation: ask or do, not both
+### have-it-or-eat-it
 
+**Command-Query Separation: ask or do, not both.**
 *Python. External audit: earthaccess.*
 
 `DataGranule.__repr__` looks like a pure query (it returns a string for
@@ -962,8 +978,9 @@ query that commands).
 *Source: [earthaccess/results.py#L358-L369][src7] @ bbbced0b (external,
 2026-07-21; the run designed to exercise CQS).*
 
-### 3f. No dead ends: a public path to every value a caller needs
+### no-dead-ends
 
+**No dead ends: a public path to every value a caller needs.**
 *Python (a design sketch, reviewed before any code existed). Self-authored: a
 private search-client library.*
 
@@ -988,17 +1005,17 @@ class Client:
 # through a clock it injects privately for tests."
 ```
 
-Sounding 4 holds here, because the core does not read a clock of its own, and
-that is why the gap is easy to miss: three review runs without this facet each
-affirmed the clock as injected, and none asked who could inject it. A caller's
-tests cannot. The search's progress is a frozen struct compared field by field,
-so a test that asserts `search.progress == expected` needs a clock it controls.
-So does a test under a virtual clock (e.g., trio's), which otherwise gets each
-page's `elapsed_seconds` in real time rather than in the time the test controls.
-Either test gets that clock only through a workaround: reaching into private
-code, or patching `time.perf_counter`. The patch does not reach the clock if the
-library made `time.perf_counter` a parameter's default, because Python evaluates
-a default once, when the function is defined.
+`effects-at-edges` holds here, because the core does not read a clock of its
+own, and that is why the gap is easy to miss: three review runs without this
+facet each affirmed the clock as injected, and none asked who could inject it. A
+caller's tests cannot. The search's progress is a frozen struct compared field
+by field, so a test that asserts `search.progress == expected` needs a clock it
+controls. So does a test under a virtual clock (e.g., trio's), which otherwise
+gets each page's `elapsed_seconds` in real time rather than in the time the test
+controls. Either test gets that clock only through a workaround: reaching into
+private code, or patching `time.perf_counter`. The patch does not reach the
+clock if the library made `time.perf_counter` a parameter's default, because
+Python evaluates a default once, when the function is defined.
 
 #### Fix
 
@@ -1020,18 +1037,19 @@ path the library's own tests already had. The change was small, because time is
 measured in one place, which already took the clock as an argument, so exposing
 it meant passing it through `Client` the way `request_id` is passed.
 
-The review that first saw this parked it: "Adding a public `clock=` keyword later
-wouldn't break anything." The author overturned the park, and 3f's Boundary now
-names the reason: "it can be added later" counts only the author's cost, while a
-caller pays for the workaround now.
+The review that first saw this parked it: "Adding a public `clock=` keyword
+later wouldn't break anything." The author overturned the park, and the Boundary
+of `no-dead-ends` now names the reason: "it can be added later" counts only the
+author's cost, while a caller pays for the workaround now.
 
 *Source: a private library's design review, 2026-11-24 (self-authored); the
 facet's verification runs, 2026-12-07 ([DOGFOOD-LOG.md](DOGFOOD-LOG.md)).*
 
 ---
 
-## 4. Functional core, effects at the edges
+## effects-at-edges
 
+**Functional core, effects at the edges.**
 *Python. External audit: titiler-cmr.*
 
 titiler-cmr injects its effects well in most places (the CMR client, the dataset
@@ -1097,10 +1115,13 @@ read at L58) @ 5101ef06 (external, 2026-07-21).*
 
 ---
 
-## 5. Faithful round-trips
+## there-and-back-again
 
-### 5a. Faithfulness: preserve the input
+**Faithful round-trips.**
 
+### nothing-lost-in-translation
+
+**Faithfulness: preserve the input.**
 *Python. Self-authored: titiler-covjson.*
 
 A titiler-covjson plan modeled a point sample's data with a phantom trailing
@@ -1176,8 +1197,9 @@ by rereading the model, because the model and its docstring both looked correct.
 
 *Source: titiler-covjson #44 plan, 2026-07-09 (self-authored).*
 
-### 5b. Symmetry: complete the pair
+### a-lid-for-every-pot
 
+**Symmetry: complete the pair.**
 *Python. External audit: zarr-python.*
 
 Two sibling classes in zarr-python parse themselves from a dict.
@@ -1332,8 +1354,9 @@ either class alone.
 
 ---
 
-## 6. Match strictness to the requirement
+## source-sets-strictness
 
+**Match strictness to the requirement.**
 *Python. Self-authored repo (covjson-msgspec); an external contributor's patch.*
 
 A contributor's patch enforced a rule as a hard error, citing the spec as saying
@@ -1385,8 +1408,9 @@ type-shape lesson from #139, 2026-07-19 (self-authored).*
 
 ---
 
-## 7. Names encode shape
+## say-what-you-mean
 
+**Names encode shape.**
 *Python. Self-authored: covjson-msgspec.*
 
 In CoverageJSON, a `CoverageCollection` may declare a `domainType` (such as
@@ -1452,8 +1476,9 @@ mislabel from the 2026-07-07 run.*
 
 ---
 
-## 8. Put each check where it belongs
+## right-check-right-place
 
+**Put each check where it belongs.**
 *Python. External audit: titiler-cmr.*
 
 An `Asset` model in titiler-cmr requires three fields at construction, which is
@@ -1545,16 +1570,17 @@ from covjson-msgspec #113 (self-authored).*
 
 ---
 
-## 9. Reversibility: one-way vs two-way doors
+## measure-twice-cut-once
 
+**Reversibility.**
 *Python. External audit: zarr-python.*
 
 zarr-python's rectilinear chunk-grid spec encodes a dimension's chunks as a bare
 int, a list of ints, or `[value, count]` run-length-encoded pairs. That RLE
 encoding is a fresh wire format, not in a released version of the spec. Right
-now it is a two-way door: nothing in the wild uses it, so it can still change.
-The moment data written in this format exists in the wild, it becomes a one-way
-door, because every existing reader would break if the format then changed.
+now it is easy to undo: nothing in the wild uses it, so it can still change.
+The moment data written in this format exists in the wild, it becomes hard to
+undo, because every existing reader would break if the format then changed.
 
 ### Problem
 
@@ -1601,25 +1627,26 @@ def to_dict(self, *, emit_experimental_rle: bool = False):
     ...
 ```
 
-The real move is a decision, not a refactor: treat a wire format as a one-way
-door and spend care in proportion to how hard it is to undo. A format that
-escapes into stored data is about as hard to undo as it gets, and the plain list
-is already a valid, stable encoding, so there is no reason to emit the
-unreleased RLE form by default.
+The real move is a decision, not a refactor: treat a wire format as hard to undo
+and spend care in proportion. A format that escapes into stored data is about as
+hard to undo as it gets, and the plain list is already a valid, stable encoding,
+so there is no reason to emit the unreleased RLE form by default.
 
 A related split from another run: earthaccess's ideal fix (parsing raw JSON into
 a typed model) changes a public return type in the middle of a deprecation
-cycle, a one-way door, while several cheap fixes nearby (making `__repr__` pure,
-for instance) are fully reversible. The right move was to separate them: plan
-the one-way change deliberately, and land the two-way fixes immediately.
+cycle, which is hard to undo, while several cheap fixes nearby (making
+`__repr__` pure, for instance) are easy to undo. The right move was to separate
+them: plan the hard-to-undo change deliberately, and land the easy-to-undo fixes
+immediately.
 
 *Source: [src/zarr/core/metadata/v3.py#L180-L182][src13] @ 13279cac (external,
 2026-07-10/11).*
 
 ---
 
-## 10. Verify by running the breaking case, not by reasoning
+## break-it-till-you-make-it
 
+**Verify by running the breaking case, not by reasoning.**
 *Python. Self-authored: covjson-msgspec.*
 
 The type signature and the docstring both claim this function is correct.
