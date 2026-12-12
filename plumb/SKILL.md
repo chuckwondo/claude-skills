@@ -467,26 +467,33 @@ of them meet. The map (from the observed co-fires):
 
 ## Output
 
-**Review mode**: a list ranked most-leverage-first. When there are findings, lead
-the list with the line `Soundings violated (most-leverage first):`, then one line
-per finding:
+**Review mode**: a numbered list ranked most-leverage-first. When there are
+findings, lead the list with the line `Soundings violated (most-leverage first):`,
+then one item per finding, written like this:
 
-```
-<id>: <name> · <file:line or component> · <what's off> → <the move>
-```
+1. **1a: Make illegal states unrepresentable** (`store.py:88`): Two producers
+   write one key with no coordination. **Move:** make the pairing a single owned
+   type.
+2. **3f: Leave no dead ends (a public path to every value a caller needs)**
+   (`client.py:42`): Tests patch `_build_request` to see the URL. **Park:** the
+   fix belongs to the HTTP module, outside this change, so it goes to a filed
+   follow-up issue.
 
-`<id>` is the sounding or facet id and `<name>` its short label from the legend
-below. The id is the key (it cross-references EXAMPLES, TIGHTENING, and the cluster
-map); the name gives the reader context, so a finding never renders as a bare
-number. Example: `1a: Make illegal states unrepresentable · store.py:88 · two
-producers write one key with no coordination → make the pairing a single owned
-type`. Lead with the single highest-leverage change if there is one. End with
-`net: <the one change that matters most>`, or `Plumb is true.` when nothing
-structural is off. Route correctness bugs to code-review and over-engineering to
-ponytail-review *by name*, not here.
+Write the list as plain Markdown, never inside a code block, and never wrap a
+finding in backticks. Each item gives the sounding in bold (its id and its label
+from the Sounding labels legend), the location in parentheses (a `file:line` or a
+component), a colon, and what is off. It ends with **Move:** and the change to
+make, or with **Park:** and the reason the finding waits (see the Working note on
+parks), so the item itself says whether to fix it now. The id is the key (it
+cross-references EXAMPLES, TIGHTENING, and the cluster map), and the label gives
+the reader context, so a finding never renders as a bare number. Lead with the
+single highest-leverage change if there is one. End with `net: <the one change
+that matters most>`, or `Plumb is true.` when nothing structural is off. Route
+correctness bugs to code-review and over-engineering to ponytail-review *by
+name*, not here.
 
-**Sounding labels** (the canonical `<name>` per id, and the one source of truth for
-the output line):
+**Sounding labels** (the canonical label per id, and the one source of truth for
+the bold part of each finding):
 
 - **1a** Make illegal states unrepresentable
 - **1b** Model with types, not primitives
