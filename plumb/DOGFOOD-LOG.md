@@ -3536,3 +3536,130 @@ contributor's diff). Those two are the only existing non-`self` data.*
   **Triage.** In lane, as the entry "the same field runs, mined for everything
   else plumb missed" routed it. Landed as PR #87, which closed #82. Issues #81
   and #84 still need cases that reproduce them. `Unhomed: none.`
+
+- **2026-12-10: covjson-msgspec whole-repo audit, slice 3 (fetching,
+  references, tiles, and subsetting). One review run, then a walk that reran
+  the run's reasons.** Review mode over existing code at `5fe737e`, from a
+  saved prompt in a fresh session, like slices 1 and 2. The run loaded SKILL.md
+  from the main checkout, then on #87's branch at its merged commit, so it read
+  #82's fix as merged. The walk took each finding, the park, and each item
+  below finding grade to the maintainer one at a time.
+  `Corpus: self-plumbed · clean · python · library · active`
+  Fired: 2 (finding 1, headline), 8 (2), 1b (3), 1a (4), 3f (5), 6 (6), and 3c
+  (7), with one park (relative reference URLs, which the pinned spec does not
+  address). The self-check promoted one item below finding grade to 1c.
+  Unhomed: none.
+
+  **Headline.** The fetch path decodes each referenced domain and tile
+  document with a private decoder for the type it expects, and msgspec does
+  not require the `"type"` tag of a struct decoded on its own. So a fetched
+  domain or tile without `"type"` loads, though `decode` rejects the same
+  bytes and Section 6 says "The CoverageJSON object MUST have a member with
+  the name `"type"`". Once the document is inlined, `encode` writes the tag
+  back, so `validate` cannot see the breach. `net:` decode every fetched
+  document through the root contract that covjson-msgspec #334 is settling,
+  so the library gives one answer per document whether the bytes come from a
+  caller or from the network. The walk extended #334's body to the fetch path
+  and added two rows to the approved plan this audit gates (#333).
+
+  **Output.** Seven findings, one park, nine items below finding grade, and
+  one side find became eight new issues (covjson-msgspec #372-#379), three
+  issue edits, two comments, and new or changed rows in #333's approved plan.
+  Two prose items went to slice 6, and the park and two drops stood, each on a
+  corrected reason.
+
+  **A second instance for A19.** `_attempt` catches `except Exception`
+  (`_best_effort.py:493`), so a fetcher that returns `None` or a `dict`
+  becomes a `TRANSIENT` failure. A bug in the caller's fetcher is then
+  reported as a network fault that invites a retry, and under `collect_all`
+  only its message survives. The run graded it below finding and joined it to
+  the issue that classifies a fetcher's raises (covjson-msgspec #339). The
+  self-check promoted it to 1c because the caller's prompt listed A19's shape
+  among the items to check against. 1c's Smell does not mention it.
+
+  **A20 three more times, under a caller rule against it.** The prompt carried
+  slice 2's lesson ("An addition is not a two-way door once released") and
+  asked each deferral to say who pays in the meantime. The run said who pays
+  and still deferred on additivity:
+  - Finding 5 said a public tile-layout query "can wait past 0.1.0: it is
+    additive", although the suite's own test fakes the fetcher only to capture
+    the URLs the private layout builds. 3f's Boundary rules out that reason
+    while a workaround is in use (covjson-msgspec #375).
+  - Finding 7 called moving tile assembly out of range.py "a two-way door".
+    The self-check narrowed that to "two-way only with a private home", and
+    the narrowing was wrong too. An open issue (covjson-msgspec #344) rules out
+    a private home, and a pickle records a class's module path, so moving a
+    public class after a release breaks unpickling what that release wrote.
+    The move went into #335, before 0.1.0.
+  - A drop said typed subclasses of `FetchError` "are additive later". The
+    walk ran three designs. A subclass that narrows a `Final` attribute fails
+    both type checkers, and a generic `FetchError[F]` without a default type
+    argument breaks a 0.1.0 caller's bare `except FetchError` under strict
+    checking. Only a read-only property that subclasses narrow is additive, so
+    the drop stood on that design.
+  The rule in the caller's prompt did not stop any of the three, which bears
+  on whether a line in 9's Smell, A20's proposed target, would.
+
+  **#81 on drops, and #36 part A on the park.** The park ran, as the prompt
+  asked, and the walk reran each reason:
+  - Park P1 passes relative reference URLs through unchanged, because
+    covjson-reader does the same. Its run gave covjson-reader an inline
+    object, which has no document URL, so "passes the reference unchanged" and
+    "resolves it against the document's URL" predict the same request.
+    Loading the document from a URL separates the two. The reader still
+    passes each reference unchanged, so the park stood.
+  - A drop said an untouched tiled range blocking `isel` had "no caller". The
+    walk replaced that reason with Section 6.4's MUST: "The shape and axis
+    names of each NdArray or TiledNdArray object MUST correspond to the domain
+    axes defined by `"domain"`, while single-valued axes MAY be omitted." So a
+    selection leaves a range untouched only when it changes no values.
+    Checking that reason found a new bug: `validate` never checks that a range
+    covers every multi-valued axis, and the library's own `from_xarray` emits a
+    range that does not (covjson-msgspec #379).
+  - "Checked and held" affirmed ADR-0007's claim that `_best_effort` imports
+    only `errors` by reading the imports. The self-check ran an import scan,
+    and the claim held.
+
+  **Two premises below finding grade, one false and one narrow.**
+  - The Accept item said that no docstring or guide tells a fetcher author to
+    send Section 9's `Accept` header. `media_type()`'s docstring does, and a
+    search would have shown it. The real gap is that the pages a fetcher
+    author reads do not mention the header.
+  - The KeyError item said a missing key's failure message keeps its quotes.
+    The run's fetchers were its own, and each exception they raised had an
+    informative `str()`. Real clients do not always: httpx 0.29's async
+    `ReadTimeout` and `asyncio.timeout` both give an empty message, so a
+    failure can carry no message at all (covjson-msgspec #378). The prompt
+    asked for every failure kind, and the run covered each kind with a
+    fetcher it wrote. Sounding 10's run targets list the excluded case, the
+    consumer, a sibling implementation, and the check itself, but not the real
+    implementations a caller plugs into a seam. The nearest text is its
+    decoder rule (build the case by decoding bytes, not from a hand-typed
+    literal), the same lesson for a different producer.
+
+  **Slice 2 missed covjson-msgspec #379.** Slice 2's scope included
+  `validate`, and its report quotes `spec.md:824` three times, for the
+  range-naming rule, category codes, and finding kinds that cite no clause,
+  but not for the axis-coverage clause. `validate` checks that clause in one
+  direction (each range axis is a domain axis) and not the other. Slice 2's
+  headline worked from each finding kind out to its clause, and a rule with no
+  finding kind makes no claim to check. Sounding 6's Smell includes "a
+  requirement left unenforced", but its Move starts from a claim ("confirm the
+  claim *and its strength*"), so a run reaches an unenforced rule only by
+  reading the source clause by clause.
+
+  **#82's text held, with one routing slip.** No two findings' moves changed
+  the same function, type, or value, and the items below finding grade were
+  grouped by the issue each joins. One item went to the wrong issue: the run
+  joined the cancellation item to the issue that owns the async gather call
+  sites, which is milestoned for 0.2.0, though `collect_async`'s docstring in
+  code that 0.1.0 will ship says a cancellation "is not swallowed". The
+  self-check caught it, and it became its own 0.1.0 bug (covjson-msgspec
+  #377). A routed item takes its issue's milestone, so routing by topic can
+  postpone a shipped defect.
+
+  **Triage.** HELD: the run, the walk, and this entry are the model's, and the
+  maintainer approved each filing. A19's second instance meets that entry's
+  gate. A20 gains three reads made under a caller rule against them. The
+  sounding 6 Move and the seam-adapter run target for sounding 10 are first
+  instances. All go to the maintainer.
