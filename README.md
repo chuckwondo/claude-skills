@@ -11,7 +11,8 @@ they're durable and portable across machines, and symlinked into
   modeled as values? do names encode shape? is it decoupled?), at the altitude
   above `ponytail-review` (over-engineering) and `code-review` (bugs). Principles
   are called *soundings*; the all-clear is "Plumb is true." SKILL.md groups
-  related soundings, and each facet has its own id (e.g., `3f`). See
+  related soundings, and each has a short name (e.g., `no-dead-ends`). The cheat
+  sheet [plumb/SOUNDINGS.md](plumb/SOUNDINGS.md) lists them all on one page. See
   [plumb/EXAMPLES.md](plumb/EXAMPLES.md) for a worked example per facet and
   [plumb/REFERENCES.md](plumb/REFERENCES.md) for the verified bibliography.
 

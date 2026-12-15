@@ -18,8 +18,8 @@ description: >-
   / hexagonal architecture / dependency injection); faithful round-trips
   (faithfulness, symmetry); match strictness to the requirement (proportional
   response grounded in the source, RFC 2119); names that encode shape; put each
-  check in the right tier; reversibility (one-way vs two-way doors); and verifying by
-  running the breaking case. Works on a
+  check in the right tier; reversibility (hard-to-undo vs easy-to-undo decisions);
+  and verifying by running the breaking case. Works on a
   greenfield repo (nothing to conform to) and a brownfield one (where the
   established pattern may itself be the fault to push against). Use when reviewing
   structure/modeling, or when designing a new type, module, API, or check and you
@@ -67,23 +67,26 @@ Plumb's altitude is above both: *is the design the right shape?*
 
 > The soundings are organized into **clusters** whose facets reinforce each
 > other, interleaved with standalone soundings, ordered by *leverage* (the ones
-> that most often carry the load-bearing finding come first). Cite a facet by its
-> id (`1b`, `3e`) in a finding. A cluster is one review station with several
+> that most often carry the load-bearing finding come first). Cite a facet or a
+> standalone sounding by its name (`not-stringly-typed`, `have-it-or-eat-it`) in a
+> finding, never a cluster's name. A cluster is one review station with several
 > questions, not one blurred principle: each facet keeps its own Smell and Move.
 > How the clusters reinforce each other is mapped at the end. A worked example for
 > every facet (a real trigger and its move, drawn from the dogfood log) lives in
 > [EXAMPLES.md](EXAMPLES.md); the verified primary source behind each named concept
 > (DRY, information hiding, CQS, …) lives in [REFERENCES.md](REFERENCES.md).
 
-### 1. Correct by construction
+### correct-by-construction
 
+**Correct by construction.**
 Push correctness into the types themselves, so the static type checker rejects bad
 states before the code runs, instead of tests chasing them at runtime.
 
 *One family: make the type carry the truth so the checker enforces it. The facets
-chain, lift the primitive into a real type (1b), make its illegal states
-unrepresentable (1a), model the outcomes as typed cases (1c), force every case to
-be handled (1d), and keep the checker able to see all of it (1e). Each fires on
+chain, lift the primitive into a real type (`not-stringly-typed`), make its illegal
+states unrepresentable (`illegal-is-impossible`), model the outcomes as typed cases
+(`outcomes-are-values`), force every case to be handled (`no-case-left-behind`), and
+keep the checker able to see all of it (`dont-hoodwink-the-checker`). Each fires on
 its own; together they are the highest-leverage cluster, because a flaw here is
 the kind no downstream test can catch.*
 
@@ -93,7 +96,9 @@ guide [Correct by
 Construction](https://github.com/chuckwondo/digital-garden/blob/main/content/correct-by-construction.md).
 Plumb is the operational review; that guide is the worked-in-depth rationale.*
 
-**1a. Make illegal states unrepresentable.** Shape the type so a bad value can't
+#### illegal-is-impossible
+
+**Make illegal states unrepresentable.** Shape the type so a bad value can't
 be built in the first place: invariants hold by construction, not by remembering to
 check them. The same discipline pointed at other axes: an *immutable* value (no later
 setter can break the invariant); an illegal *sequence* made unrepresentable (the
@@ -111,7 +116,9 @@ parse-don't-validate at the edge. When the language closes the type-level rung (
 invariant can't be made a compile error), drop to an *enforcing test* that fails on the
 regression, never settle at a comment, which only informs.
 
-**1b. Model the domain with types, not primitives.** Give a closed-set or structured
+#### not-stringly-typed
+
+**Model the domain with types, not primitives.** Give a closed-set or structured
 value its own named type instead of a general-purpose primitive (a plain string,
 number, or positional tuple), so misuse is a type error and the meaning is legible.
 A field-group that always travels together becomes one object. First split
@@ -123,15 +130,18 @@ to check?" **Smell (primitive obsession):** a `str` standing in for a closed enu
 tuple (`(lat, lon)`, `(endpoint, region)`) where a named record belongs;
 `**kwargs: Any` on a public signature that a misspelled key passes through
 silently. **Move:** lift the primitive into the domain type: a `Literal`/enum for
-a closed set (which also makes the dispatch compiler-exhaustive, reinforcing 1d), a
-parsed sum for a structured value (reinforcing 1c), a small record for a
-data-clump. **Boundary:** distinct from 1a (illegal *combinations* of fields, not
-the primitive-vs-type choice) and 7 (a name can be exact while the *type* stays
+a closed set (which also makes the dispatch compiler-exhaustive, reinforcing
+`no-case-left-behind`), a parsed sum for a structured value (reinforcing
+`outcomes-are-values`), a small record for a data-clump. **Boundary:** distinct from
+`illegal-is-impossible` (illegal *combinations* of fields, not the primitive-vs-type
+choice) and `say-what-you-mean` (a name can be exact while the *type* stays
 primitive). It fires only on a closed-set / structured value a *downstream consumer
 trusts as a domain value*, not a transient token consumed on the next line (a regex
 capture used once, never stored).
 
-**1c. Model outcomes as typed values.** Return each meaningful outcome as its
+#### outcomes-are-values
+
+**Model outcomes as typed values.** Return each meaningful outcome as its
 own typed case with its payload, so no caller can ignore a case and nothing is lost
 to a bare null or boolean. The shape is a closed sum type (a *discriminated union*;
 for outcomes specifically, *Result* / *Either* / *Option*); errors are values, with
@@ -145,7 +155,9 @@ belongs at the *edge* over a typed core, not that exceptions are banned. Where a
 codebase is deliberately fail-fast, name the seam (where the value becomes a
 raise), don't relitigate the philosophy.
 
-**1d. Totality: handle every case.** Handle every variant, and make adding a new one
+#### no-case-left-behind
+
+**Totality: handle every case.** Handle every variant, and make adding a new one
 a type error until it's handled too, so the unforeseen case can't slip through a
 silent default. **Smell:** a non-exhaustive match with a silent default; a
 fall-through that swallows the unforeseen; a new variant that quietly breaks old
@@ -160,7 +172,9 @@ unchecked exceptions) totality degrades to opt-in tooling (`errcheck`/
 `staticcheck`) or a runtime silent-drop; name it as a discipline, not a compiler
 guarantee, where the language doesn't provide the check.
 
-**1e. Sound typing: no lies to the checker.** Keep the declared types honest, with no
+#### dont-hoodwink-the-checker
+
+**Sound typing: no lies to the checker.** Keep the declared types honest, with no
 catch-all "any" or unchecked cast to launder past them, so the static type checker
 sees the real shape and can enforce the rest. **Smell:** a
 `Literal[...] | Any` that collapses the whole union back to `Any` (defeating the
@@ -174,15 +188,17 @@ vouching for what wasn't checked; a `TypeIs` predicate *stricter* than the type 
 narrows, whose false-branch narrowing is then unsound (only a positive-only
 `TypeGuard` is correct). **Move:** annotate the real type; replace the `Any`/`cast`
 with a parse or a guard that earns the type; where a predicate is stricter than its
-input, use `TypeGuard`, not `TypeIs`. **Boundary:** bound tightly against 1d
-(totality is *handling* every case; this is *not blinding the checker* so it *can*
-force the cases) and 10 (10 exercises the checker by feeding a known-red input; this
-keeps the checker able to see red at all). An `Any` at a genuine dynamic edge (an
+input, use `TypeGuard`, not `TypeIs`. **Boundary:** bound tightly against
+`no-case-left-behind` (totality is *handling* every case; this is *not blinding the
+checker* so it *can* force the cases) and `break-it-till-you-make-it` (which exercises
+the checker by feeding a known-red input; this keeps the checker able to see red at
+all). An `Any` at a genuine dynamic edge (an
 untyped blob, a cache) is parked, not a violation; the fire is an `Any` that
 *defeats a declared type*.
 
-### 2. One source of truth
+### one-source-of-truth
 
+**One source of truth.**
 Keep each piece of knowledge in one authoritative home and derive the rest, so
 nothing drifts out of sync and a change lands in exactly one place. This is the *DRY*
 principle (a *single source of truth*): one authoritative representation of every
@@ -203,23 +219,29 @@ alone, and pin each with a test. The tell: could one helper serve every site
 source of truth: it is N sources wearing the same coat, and merging them hides a
 decision.
 
-### 3. Focused parts, clean seams
+### good-fences
 
+**Focused parts, clean seams.**
 Carve the system so each part has one job and connects through narrow, honest
 interfaces that still reach every value a caller needs, so you can change one part
 without breaking the others or locking a caller out.
 
 *The shape of modules and of the methods inside them. Facets: imports flow one
-direction (3a) and callers depend on meaning not representation (3b) at the module
-boundary; each unit does one thing (3c), behavior lives with its data (3d), and a
-method either asks or does but not both (3e) inside it. Across the boundary, every
-value a caller needs stays reachable through a public path (3f). Low coupling (3a)
-and high cohesion (3c) are the classic pair; encapsulation (3b) is what lets you
-decouple; locality (3d) and CQS (3e) are the per-method discipline that keeps a unit
-honest. Reachability (3f) is the counterweight to encapsulation (3b), so hiding how
-a value is stored never hides that it exists.*
+direction (`imports-flow-downhill`) and callers depend on meaning not representation
+(`hide-the-how`) at the module boundary; each unit does one thing (`one-job`),
+behavior lives with its data (`functions-follow-fields`), and a method either asks or
+does but not both (`have-it-or-eat-it`) inside it. Across the boundary, every value
+a caller needs stays reachable through a public path (`no-dead-ends`). Low coupling
+(`imports-flow-downhill`) and high cohesion (`one-job`) are the classic pair;
+encapsulation (`hide-the-how`) is what lets you decouple; locality
+(`functions-follow-fields`) and CQS (`have-it-or-eat-it`) are the per-method
+discipline that keeps a unit honest. Reachability (`no-dead-ends`) is the
+counterweight to encapsulation (`hide-the-how`), so hiding how a value is stored
+never hides that it exists.*
 
-**3a. Low coupling, clean boundaries.** Let dependencies flow one direction through
+#### imports-flow-downhill
+
+**Low coupling, clean boundaries.** Let dependencies flow one direction through
 public surfaces only, so a change in one module doesn't ripple through the rest.
 Modules are leaves or near-leaves; a module names another's *public* surface, never
 its internals; the core knows nothing of its optional bridges. **Smell:** import cycles; a
@@ -228,7 +250,9 @@ private helper; a "utility" that drags a heavy/optional dependency in at import.
 **Move:** invert the dependency (*dependency inversion*: inject, don't import);
 rehome shared helpers neutrally; import optional deps lazily.
 
-**3b. Encapsulation: expose intent, hide representation.** Let callers depend on what
+#### hide-the-how
+
+**Encapsulation: expose intent, hide representation.** Let callers depend on what
 a thing *means*, not how it's stored, so you can change the representation without
 breaking them. This is *information hiding* (Parnas): the representation stays private
 behind an intent-named surface. **Smell:** callers reaching into fields/internals; an
@@ -236,36 +260,45 @@ abstraction that leaks its storage (a *leaky abstraction*); invariants a caller 
 maintain by hand. **Move:** expose
 intent-named operations; make the representation private; keep invariants inside.
 
-**3c. Cohesion: one concern per unit.** Give each unit a single job you can name
+#### one-job
+
+**Cohesion: one concern per unit.** Give each unit a single job you can name
 without an "and," so it's easy to find, understand, and change. This is the *Single
 Responsibility Principle*: a module/type/function does one thing. **Smell:** a grab-bag module; a function whose doc
 lists three unrelated jobs. **Move:** split by concern.
 
-**3d. Keep behavior near the data it uses most.** Put a behavior where the data it
+#### functions-follow-fields
+
+**Keep behavior near the data it uses most.** Put a behavior where the data it
 leans on lives, so logic doesn't reach across a boundary to reassemble what the owner
 should compute itself. **Smell (feature envy):** a method calling many getters on
 one collaborator and few on `self`; logic that reaches across a boundary to assemble
 what the other side should compute and expose. **Move:** move the behavior to the
 data (tell-don't-ask); or, if the data is a plain value, compose a function over it
 beside its definition. **Boundary:** the method-*placement* face of the same pull as
-cohesion (3c, *one* concern per unit) and encapsulation (3b, hide representation),
-distinct in being about *where a method lives* (GRASP *Information Expert* / *Tell,
-Don't Ask*).
+cohesion (`one-job`, *one* concern per unit) and encapsulation (`hide-the-how`, hide
+representation), distinct in being about *where a method lives* (GRASP *Information
+Expert* / *Tell, Don't Ask*).
 
-**3e. Command-Query Separation: ask or do, not both.** Let a method either return a
+#### have-it-or-eat-it
+
+**Command-Query Separation: ask or do, not both.** Let a method either return a
 value (a query, with no observable mutation) or cause a change (a command), never
 both, so a query is safe to call and a command's effect is visible at the call site. **Smell:** a `get_`/`is_`/`__repr__`-named query
 that mutates `self` or its argument and returns a status; a command that also returns
 a value callers start to depend on. **Move:** split the query from the command; if a
 caller needs both, let it call both, so the mutation is visible at the call site.
-**Boundary:** distinct from 4 (4 is *where* effects live: a CQS-violating method can
-sit wholly in the imperative shell and still mix asking with doing) and from 3c
-(generic cohesion: CQS is the narrower, per-method, mechanically-checkable split,
-does this one method both return *and* mutate?). Its blast radius is a query a caller
-trusts as pure: a `repr()` that silently rewrites the record it prints breaks any
-consumer that re-reads that record after inspecting it.
+**Boundary:** distinct from `effects-at-edges` (which is *where* effects live: a
+CQS-violating method can sit wholly in the imperative shell and still mix asking
+with doing) and from `one-job` (generic cohesion: CQS is the narrower, per-method,
+mechanically-checkable split, does this one method both return *and* mutate?). Its
+blast radius is a query a caller trusts as pure: a `repr()` that silently rewrites
+the record it prints breaks any consumer that re-reads that record after inspecting
+it.
 
-**3f. No dead ends: a public path to every value a caller needs.** Make the common
+#### no-dead-ends
+
+**No dead ends: a public path to every value a caller needs.** Make the common
 case short, and leave a public path to every other value a caller needs, so that no
 caller has to reach for a private name, a patch, or a copy of the internals. The
 need shows as a workaround in use, or as a path that only the code's own tests have
@@ -278,20 +311,21 @@ because the function does not take a parameter for it; a second function that
 exists only because the first one fixes a value callers need to vary. **Move:**
 give the value an intent-named public path: a function that returns what the code
 builds, a read-only property, or a keyword-only parameter with a default.
-**Boundary:** this pulls against 3b on purpose. 3b hides *how* a value is stored,
-and 3f makes sure *that* a value a caller needs is reachable. It outweighs a smaller
-API, so "it has one caller" is not a reason to remove the path that replaces a
-workaround. And "it can be added later without breaking anyone" (9) counts only the
-author's cost: while a workaround is in use, the caller pays now, so do not park a
-dead end as a two-way door. A workaround that recurs within one change is one
-finding with one cause (see the "Measure that leverage" note), not a "same
-family" park. That evidence also separates 3f from
-over-engineering, because a path that a workaround or the code's own tests already
-use is not speculative flexibility. Without that evidence, 3f does not fire, and the
-smaller API stands.
+**Boundary:** this pulls against `hide-the-how` on purpose. `hide-the-how` hides
+*how* a value is stored, and `no-dead-ends` makes sure *that* a value a caller needs
+is reachable. It outweighs a smaller API, so "it has one caller" is not a reason to
+remove the path that replaces a workaround. And "it can be added later without
+breaking anyone" (`measure-twice-cut-once`) counts only the author's cost: while a
+workaround is in use, the caller pays now, so do not park a dead end as easy to
+undo. A workaround that recurs within one change is one finding with one cause (see
+the "Measure that leverage" note), not a "same family" park. That evidence also
+separates `no-dead-ends` from over-engineering, because a path that a workaround or
+the code's own tests already use is not speculative flexibility. Without that
+evidence, `no-dead-ends` does not fire, and the smaller API stands.
 
-### 4. Functional core, effects at the edges
+### effects-at-edges
 
+**Functional core, effects at the edges.**
 Keep decisions in a pure core and inject I/O, the clock, and randomness through seams
 at the rim, so a test supplies its own stand-in at the seam (a fixed clock, an
 in-memory store) rather than a mocking library, and one core runs the same whether
@@ -321,35 +355,41 @@ than the core reaching for it; the fetched bytes, an injected `now` / `Fetch` /
 store) so callers supply their own and one core serves every context, sync and async
 included.
 
-*Lineage & sources: see [REFERENCES.md](REFERENCES.md#4-functional-core-effects-at-the-edges)
+*Lineage & sources: see [REFERENCES.md](REFERENCES.md#effects-at-edges)
 (sans-IO, Bernhardt's functional-core/imperative-shell, Cockburn's hexagonal
 architecture, Seemann, Fowler on DI).*
 
-### 5. Faithful round-trips
+### there-and-back-again
 
+**Faithful round-trips.**
 Preserve what you took in and mirror the operations that carry data in and out, so a
 value survives a round-trip unchanged.
 
-*A stored form that reproduces its input (5a) and a complete set of mirrored
-operations (5b) are the two halves of a real round-trip: a faithful store with no
-encoder can't prove it round-trips, and a symmetric encode/decode pair over a lossy
-store round-trips to the wrong value.*
+*A stored form that reproduces its input (`nothing-lost-in-translation`) and a
+complete set of mirrored operations (`a-lid-for-every-pot`) are the two halves of a
+real round-trip: a faithful store with no encoder can't prove it round-trips, and a
+symmetric encode/decode pair over a lossy store round-trips to the wrong value.*
 
-**5a. Faithfulness: preserve the input.** Store the input so it reproduces exactly,
+#### nothing-lost-in-translation
+
+**Faithfulness: preserve the input.** Store the input so it reproduces exactly,
 and keep any lossy interpretation as an opt-in view, so you never silently discard
 what you read. **Smell:** a decode that normalizes, rounds, or
 drops precision; a model that cannot reproduce what it read. **Move:** store
 faithfully; offer lossy views as separate, opt-in operations.
 
-**5b. Symmetry: complete the pair.** For every operation with a natural inverse
+#### a-lid-for-every-pot
+
+**Symmetry: complete the pair.** For every operation with a natural inverse
 (encode/decode, to/from, set/get), provide and align its partner, so the pair
 actually round-trips. **Smell:** a lone
 half (a decoder with no encoder); asymmetric signatures for symmetric ideas; a
 round-trip that doesn't round-trip. **Move:** complete the pair or justify its
 absence; align the mirrored shapes.
 
-### 6. Match strictness to the requirement
+### source-sets-strictness
 
+**Match strictness to the requirement.**
 Enforce each rule as strongly as its source demands, and verify that strength at the
 source rather than guess it, so you land neither over- nor under-strict. Grade the
 response to the requirement's level (the *RFC 2119* keywords: mandatory/MUST→error,
@@ -377,8 +417,9 @@ wrong, never to match a tracked, fixable bug (which enshrines the defect and dri
 when the fix lands). Verifying can *close* a suspected finding as readily as sharpen a
 real one.
 
-### 7. Names encode shape
+### say-what-you-mean
 
+**Names encode shape.**
 Let a name tell you the kind of thing it is (a union, a value, a result), so the
 shape is legible at the call site and a lying name can't mislead. A verb pairs with
 its noun; a suffix means one thing everywhere. **Smell:**
@@ -386,8 +427,9 @@ a `*Result` that's really a value+failures record; a success-implying name on a
 mixed union; a domain word reused for the wrong shape. **Move:** rename for
 legibility; if a suffix is overloaded, split it and apply the split everywhere.
 
-### 8. Put each check where it belongs
+### right-check-right-place
 
+**Put each check where it belongs.**
 Place cheap local invariants (O(1), single-object) at construction and cross-cutting
 or data-scanning checks in an opt-in pass, so loading stays permissive and each check
 runs where its scope and cost fit.
@@ -395,18 +437,20 @@ runs where its scope and cost fit.
 document won't even load); a genuinely-local invariant left unchecked. **Move:**
 match the check's placement to its scope and cost.
 
-### 9. Reversibility: one-way vs two-way doors
+### measure-twice-cut-once
 
+**Reversibility.**
 Tell hard-to-undo decisions (a public API, a wire format, stored data) from easily
 reversible ones and spend care in proportion, so a wrong guess stays cheap to walk
 back.
-**Smell:** a hard-to-reverse choice made lightly; an experiment wired through a
-one-way door; a wrong guess whose blast radius is the whole codebase. **Move:**
-spend care in proportion to reversibility; keep two-way doors cheap; isolate the
-risky bet behind a seam.
+**Smell:** a hard-to-reverse choice made lightly; an experiment wired into a
+hard-to-undo decision; a wrong guess whose blast radius is the whole codebase.
+**Move:** spend care in proportion to reversibility; keep easy-to-undo decisions
+cheap; isolate the risky bet behind a seam.
 
-### 10. Verify by running the breaking case, not by reasoning
+### break-it-till-you-make-it
 
+**Verify by running the breaking case, not by reasoning.**
 Find the legal input that breaks the design's assumption and actually run it, so
 "that can't happen" is tested, not hoped for. Probe with the input that violates the
 assumption: out-of-range, non-ASCII, empty/null, reduced-precision, adversarial. **Smell:** an assumption
@@ -437,77 +481,102 @@ abstraction.
 The soundings are not independent; the load-bearing finding usually lives where two
 of them meet. The map (from the observed co-fires):
 
-- **1 (correct by construction) × 2 (one source of truth):** a missing sum member
-  is silently omitted downstream, and the drift's *leverage* is that one source of
+- **correct-by-construction × one-source-of-truth:** a missing sum member is
+  silently omitted downstream, and the drift's *leverage* is that one source of
   truth was lost, not the local omission. Model the outcome as a case *and* give it
   one home.
-- **1 × 10 (hunt the edge):** 10 is *how you verify* a totality or illegal-state
-  claim, run the maximizing input; and 1e (sound typing) is what keeps the checker
-  able to *see* the red edge 10 feeds it.
-- **5 (faithfulness) × 1a:** an unfaithful shape forces an invented axis, then guards,
-  then a defensive comment. Fix the representation and the guards dissolve.
-- **4 (functional core) × 6 (match strictness):** a SHOULD conditional on an
+- **correct-by-construction × break-it-till-you-make-it (hunt the edge):**
+  `break-it-till-you-make-it` is *how you verify* a totality or illegal-state claim,
+  run the maximizing input; and `dont-hoodwink-the-checker` is what keeps the
+  checker able to *see* the red edge `break-it-till-you-make-it` feeds it.
+- **nothing-lost-in-translation × illegal-is-impossible:** an unfaithful shape
+  forces an invented axis, then guards, then a defensive comment. Fix the
+  representation and the guards dissolve.
+- **effects-at-edges × source-sets-strictness:** a SHOULD conditional on an
   unfetchable remote is the signal to push the effect to the edge, not to weaken the
   rule.
-- **7 (names) × 10:** a name that lies about a shape is most often surfaced by the
-  breaking input that the true shape would have handled.
-- **6 × 2, 6 × 3a:** an over-claimed severity and a coupling both trace back to a
-  single authority read wrong; verify the source once and both rank correctly.
-- **1a × 1e:** a guard that raises to make an operation unrepresentable (1a) is
-  enforced *statically* only if the raising method is annotated `-> NoReturn` (1e);
-  the nominal return type leaves the guard runtime-only, and the checker passes
-  `if x:` / `bool(x)` green.
-- **3f × 2:** a dead end makes a caller keep its own copy of what the code already
-  knows, so the second source of truth sits across the module boundary, where a
-  review of either side alone sees only one copy.
-- **3f × 4:** an effect injected through a seam satisfies 4, yet the seam can be
-  private, open only to the code's own tests, so a site that passes 4 is where to
-  ask 3f's question: can a caller reach that seam? A test that fakes a seam only
-  to capture a value the code builds marks the same missing path from its side.
+- **say-what-you-mean × break-it-till-you-make-it:** a name that lies about a shape is
+  most often surfaced by the breaking input that the true shape would have handled.
+- **source-sets-strictness × one-source-of-truth, source-sets-strictness ×
+  imports-flow-downhill:** an over-claimed severity and a coupling both trace back
+  to a single authority read wrong; verify the source once and both rank correctly.
+- **illegal-is-impossible × dont-hoodwink-the-checker:** a guard that raises to make
+  an operation unrepresentable (`illegal-is-impossible`) is enforced *statically* only
+  if the raising method is annotated `-> NoReturn` (`dont-hoodwink-the-checker`); the
+  nominal return type leaves the guard runtime-only, and the checker passes `if x:` /
+  `bool(x)` green.
+- **no-dead-ends × one-source-of-truth:** a dead end makes a caller keep its own
+  copy of what the code already knows, so the second source of truth sits across
+  the module boundary, where a review of either side alone sees only one copy.
+- **no-dead-ends × effects-at-edges:** an effect injected through a seam satisfies
+  `effects-at-edges`, yet the seam can be private, open only to the code's own
+  tests, so a site that passes `effects-at-edges` is where to ask `no-dead-ends`'s
+  question: can a caller reach that seam? A test that fakes a seam only to capture a
+  value the code builds marks the same missing path from its side.
 
 ## Output
 
-**Review mode**: a list ranked most-leverage-first. When there are findings, lead
-the list with the line `Soundings violated (most-leverage first):`, then one line
-per finding:
+**Review mode**: a numbered list ranked most-leverage-first. When there are
+findings, lead the list with the line `Soundings violated (most-leverage first):`,
+then one item per finding, written like this:
 
-```
-<id>: <name> · <file:line or component> · <what's off> → <the move>
-```
+1. **illegal-is-impossible** (`store.py:88`): Two producers write one key with no
+   coordination. **Move:** make the pairing a single owned type.
+2. **no-dead-ends** (`client.py:42`): Tests patch `_build_request` to see the URL.
+   **Park:** the fix belongs to the HTTP module, outside this change, so it goes to
+   a filed follow-up issue.
+3. **not-stringly-typed** (`orders.py:12`): An order's status stays a string that
+   three call sites compare by hand. **Park:** a `Status` enum touches the billing
+   schema, outside this change, so it goes to a filed follow-up issue. **Move:** as
+   a stopgap, route this change's comparisons through one `is_open()` helper.
+   - **no-case-left-behind** (`ship.py:40`): The `if/elif` chain has no branch for
+     `"returned"`. **Move:** the stopgap's helper handles it.
+   - **one-source-of-truth** (`report.py:9`): It keeps its own copy of the
+     status list. **Park:** with the cause.
 
-`<id>` is the sounding or facet id and `<name>` its short label from the legend
-below. The id is the key (it cross-references EXAMPLES, TIGHTENING, and the cluster
-map); the name gives the reader context, so a finding never renders as a bare
-number. Example: `1a: Make illegal states unrepresentable · store.py:88 · two
-producers write one key with no coordination → make the pairing a single owned
-type`. Lead with the single highest-leverage change if there is one. End with
-`net: <the one change that matters most>`, or `Plumb is true.` when nothing
-structural is off. Route correctness bugs to code-review and over-engineering to
-ponytail-review *by name*, not here.
+Write the list as plain Markdown, never inside a code block, and never wrap a
+finding in backticks. Each item gives the sounding's name in bold, exactly as the
+Sounding names list gives it, then the location in parentheses (a `file:line` or a
+component), a colon, and what is off. It ends with **Park:**, **Move:**, or
+both. **Park:** gives the reason the finding waits (see the Working note that
+begins "Measure that leverage"). **Move:** gives the change to make now, in the
+change under review. When an item has both, **Park:** comes first and the
+**Move:** is a stopgap. The name is also the sounding's heading in this file and
+in EXAMPLES.md, so a reader can find its definition and a worked example. Lead
+with the single highest-leverage change if there is one. End with `net: <the one
+change that matters most>`, or `Plumb is true.` when nothing structural is off.
+Route correctness bugs to code-review and over-engineering to ponytail-review
+*by name*, not here.
 
-**Sounding labels** (the canonical `<name>` per id, and the one source of truth for
-the output line):
+A cause (see the Working note that begins "Measure that leverage") lists its
+instances as unnumbered bullets under it, each with its own name, location, and
+**Park:**, **Move:**, or both. Do not number or letter an instance, because the
+numbers rank findings and an instance is ranked with its cause.
 
-- **1a** Make illegal states unrepresentable
-- **1b** Model with types, not primitives
-- **1c** Model outcomes as typed values
-- **1d** Handle every case (totality)
-- **1e** Keep declared types honest
-- **2** Keep one source of truth
-- **3a** Keep coupling low (one-way dependencies)
-- **3b** Expose intent, hide representation
-- **3c** Keep one concern per unit (cohesion)
-- **3d** Keep behavior near its data
-- **3e** Separate commands from queries
-- **3f** Leave no dead ends (a public path to every value a caller needs)
-- **4** Push effects to edges
-- **5a** Preserve input faithfully
-- **5b** Complete inverse pairs (symmetry)
-- **6** Match strictness to requirement
-- **7** Make names encode shape
-- **8** Put checks in correct tier
-- **9** Weigh walk-back cost before committing
-- **10** Prove claims by running breaking cases, not reasoning
+**Sounding names.** A finding cites one of these names, which are listed in rank
+order. A cluster's name (`correct-by-construction`, `good-fences`,
+`there-and-back-again`) groups its facets and never heads a finding.
+
+- `illegal-is-impossible`
+- `not-stringly-typed`
+- `outcomes-are-values`
+- `no-case-left-behind`
+- `dont-hoodwink-the-checker`
+- `one-source-of-truth`
+- `imports-flow-downhill`
+- `hide-the-how`
+- `one-job`
+- `functions-follow-fields`
+- `have-it-or-eat-it`
+- `no-dead-ends`
+- `effects-at-edges`
+- `nothing-lost-in-translation`
+- `a-lid-for-every-pot`
+- `source-sets-strictness`
+- `say-what-you-mean`
+- `right-check-right-place`
+- `measure-twice-cut-once`
+- `break-it-till-you-make-it`
 
 **Expand the load-bearing findings.** The one-liner is the scannable spine, not
 the whole report. For the highest-leverage finding, and for *every* note-and-park
@@ -529,9 +598,9 @@ follow-up question, in three beats:
 Leave the tail as one-liners; expanding a nit is noise. The test: if a reader
 would reasonably reply "explain that one," it needed the block up front.
 
-**Guide mode**: walk the soundings as questions for the design at hand, answer
-each for the specific case (not in the abstract), and finish with the one or two
-that most shape this solution.
+**Guide mode**: walk the soundings as questions for the design at hand, each
+labeled with its sounding's name, answer each for the specific case (not in the
+abstract), and finish with the one or two that most shape this solution.
 
 **When a user says plumb missed or misfired**: offer to build a structured
 report, not a free-text complaint. Run the triage at the edge: the *lane check*
@@ -584,7 +653,7 @@ phoning home.
   near the diff is often an instance of a deeper one. Report the deepest cause as
   one finding, ranked by everything it produces even when its move lies outside
   the change, and list each instance under it as evidence, with its own sounding
-  id, because ranking each instance by its own cost leaves the cause below the
+  name, because ranking each instance by its own cost leaves the cause below the
   symptoms it keeps producing. A move inside the change that removes some of the
   instances goes under the cause as a stopgap, not above it. The downstream trace
   also splits *fix*
@@ -595,7 +664,7 @@ phoning home.
   boundary (a sibling module's crash on the same input the new rule flags); park
   it to a *filed follow-up issue*, a routed action, not a note that rots. Park a
   shared cause once, as one issue for the cause, not one per instance. Fix a
-  dead end (3f) whose workaround recurs in the change rather than park it.
+  dead end (`no-dead-ends`) whose workaround recurs in the change rather than park it.
 - Prefer the change that makes an illegal state *unrepresentable* over the one that
   adds a guard.
 - Judge against the ideal, not the incumbent. A widespread bad pattern is a bigger
@@ -637,10 +706,10 @@ phoning home.
   self-authored design does not reliably run its own claims even when this note says to,
   so the likeliest real trigger is an external prompt, a reviewer, or the user, who is
   not the author. A specific shape to catch yourself in: a sounding firing *positive*
-  on a site (2/DRY: "one clean assembly point") masks a different sounding firing
-  *negative* on the *same* site (1a: "and the exact place a collision hides"), because
-  the flattering read arrives first and you stop; before leaving a site you affirmed,
-  ask which sounding could *indict* it.
+  on a site (`one-source-of-truth`: "one clean assembly point") masks a different
+  sounding firing *negative* on the *same* site (`illegal-is-impossible`: "and the
+  exact place a collision hides"), because the flattering read arrives first and you
+  stop; before leaving a site you affirmed, ask which sounding could *indict* it.
 - A decision that *reverses* is a distinct trigger: it turns every artifact that
   described the now-impossible path into a lie, and prose is the least-checked of them,
   nothing compiles a stale `.md`. After any reversal, sweep by what no build executes:
