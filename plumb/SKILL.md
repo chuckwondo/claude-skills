@@ -42,10 +42,10 @@ Two modes:
 
 ## What this is NOT
 
-Plumb owns *modeling and structure*. It defers, by name, rather than duplicating:
+Plumb owns *modeling and structure*. It defers, by lane, rather than duplicating:
 
-- pure over-engineering / "does this need to exist" → **ponytail-review**
-- line-level bugs, cleanup, style → **code-review**
+- pure over-engineering / "does this need to exist" → the **minimality** lane
+- line-level bugs, cleanup, style → the **correctness** lane
 
 Plumb's altitude is above both: *is the design the right shape?*
 
@@ -546,10 +546,12 @@ After `net:` (or `Plumb is true.`), list what to ask the author. A rule about
 which findings to raise holds back the rest, and the list sends each finding
 it holds back to a filed follow-up issue. A rule about order only orders the
 list, and does not hold back any finding. The list can include a finding
-referred to another review, labeled with that review.
-Route correctness bugs to code-review and over-engineering to ponytail-review
-*by name*, not here. Such a finding is not an item and takes no rank, so list
-it, unnumbered, under a line that refers it to that review, before `net:`.
+referred to another lane, labeled with that lane.
+Route correctness bugs to the correctness lane and over-engineering to the
+minimality lane, not here. Refer such a finding to its lane, never to a tool by
+its name, because the reader may review that lane with any tool. Such a finding
+is not an item and takes no rank, so list it, unnumbered, under a line that
+refers it to that lane, before `net:`.
 
 A cause (see the Working note that begins "Measure that leverage") lists its
 instances as unnumbered bullets under it, each with its own name, location, and
@@ -607,10 +609,10 @@ abstract), and finish with the one or two that most shape this solution.
 
 **When a user says plumb missed or misfired**: offer to build a structured
 report, not a free-text complaint. Run the triage at the edge: the *lane check*
-(only a structural/modeling miss is plumb's; a missed correctness bug routes to
-code-review and missed over-engineering to ponytail-review, both correct
-deferrals, not misses), and *coverage vs wording* (does no sounding cover the
-shape, or did a covering sounding fail to fire?). Fill the report from the run
+(only a structural/modeling miss is plumb's, so a missed correctness bug routes to
+the correctness lane and missed over-engineering to the minimality lane, both
+correct deferrals, not misses), and *coverage vs wording* (does no sounding cover
+the shape, or did a covering sounding fail to fire?). Fill the report from the run
 just done: the design or a *redacted/minimal* example, plumb's verdict, the true
 shape, the lane and coverage calls, and how far the miss got before it was caught.
 You are reporting a verdict you gave yourself, so state the user's objection at its
@@ -688,17 +690,17 @@ phoning home.
   *plan* once there is one, and on the *diff* after. They are complementary, not
   redundant: each catches flaws the others cannot. The plan judges the *stated
   shape*, so some errors are only legible once code exists; the diff, run *after*
-  code-review and its fixes, catches structural debt a correctness fix introduced.
-  Read a clean diff-pass as a *positive* signal the plan was thorough, not a wasted
-  run. Two diff-specific failure modes: it can surface a *higher* sounding the plan's
-  fix produced without claiming it (re-rank the landed fix against all soundings, not
-  just the one it targeted), and it can *miss* fresh debt the implementation added
-  (affirming the plan's fix landed is not sweeping the new code, see the "Affirmed"
-  note). And the load-bearing move often lands in *none* of the three passes but the
-  *design dialogue between them*: a reviewer's pushback after the guide walk, where
-  the real reshaping happens. (On #14 the plan-review's headline was a host-app naming
-  collision; the diff-review's was a one-source-of-truth drift that only existed once
-  code was written: two passes, two different load-bearing findings.)
+  the correctness review and its fixes, catches structural debt a correctness fix
+  introduced. Read a clean diff-pass as a *positive* signal the plan was thorough, not
+  a wasted run. Two diff-specific failure modes: it can surface a *higher* sounding the
+  plan's fix produced without claiming it (re-rank the landed fix against all
+  soundings, not just the one it targeted), and it can *miss* fresh debt the
+  implementation added (affirming the plan's fix landed is not sweeping the new code,
+  see the "Affirmed" note). And the load-bearing move often lands in *none* of the
+  three passes but the *design dialogue between them*: a reviewer's pushback after the
+  guide walk, where the real reshaping happens. (On #14 the plan-review's headline was
+  a host-app naming collision; the diff-review's was a one-source-of-truth drift that
+  only existed once code was written: two passes, two different load-bearing findings.)
 - "Affirmed" is not "closed"; verifying a claim is an action, not an argument. "The fix
   landed", "the edge is bounded", "it's negligible" are *claims*; verify them by
   doing: sweep the new code for a fresh instance of the same sounding (affirming one

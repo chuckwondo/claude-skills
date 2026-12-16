@@ -33,13 +33,11 @@ to change less than the one before it:
 
 - **Structure:** is it the right shape?
 - **Minimality:** does it need to exist, and is it the least code that works?
-- **Correctness:** does it work?
+- **Correctness:** does it work, and is each line clean?
 
 Plumb covers the structure lane only. For each of the other lanes, pick a
 review that answers that lane's question: a Claude Code skill or plugin built
-for it, another tool, or a colleague. When plumb hands a finding to another
-lane, it gives a tool's name. Read that name as a label for the lane, and use
-any review in that lane.
+for it, another tool, or a colleague.
 
 ## Install
 

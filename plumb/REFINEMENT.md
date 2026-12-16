@@ -13,8 +13,10 @@ covjson-specific.*
 - **All-clear phrase:** `Plumb is true.`
 - **Two modes:** review (findings ranked by *leverage*) + guide (soundings as
   pre-build questions).
-- **Defers, by name:** over-engineering / simplicity → `ponytail-review`;
-  line-level bugs & cleanup → `code-review`. Plumb owns *modeling and structure*.
+- **Defers, by lane:** over-engineering / simplicity → the minimality lane, and
+  line-level bugs & cleanup → the correctness lane, never to a tool by its name,
+  because a reader may review a lane with any tool. Plumb owns *modeling and
+  structure*.
 - **Stance:** judge against the ideal, not the incumbent; a widespread bad pattern
   is a *finding*, not an excuse. Works on greenfield (nothing to conform to) and
   brownfield (where the habit may be the fault).
@@ -163,8 +165,9 @@ When a run surfaces a candidate refinement (a miss, an unhomed finding, a lapse)
 landing. This is the **MISS-TRIAGE protocol**, referenced by name in JOURNEY beats 17 and 19 and
 consolidated here so it is committed, not memory-only:
 
-1. **Lane check.** A missed *bug* (→ `code-review`) or *over-engineering* (→ `ponytail-review`) is a
-   correct deferral, a boundary note, not a plumb miss. Only a *structural/modeling* miss is in lane.
+1. **Lane check.** A missed *bug* (→ the correctness lane) or *over-engineering* (→ the
+   minimality lane) is a correct deferral, a boundary note, not a plumb miss. Only a
+   *structural/modeling* miss is in lane.
 2. **Coverage vs execution.** *No sounding covers the shape* = a **coverage gap** = a new `Unhomed:`
    that BREAKS saturation and reopens nomination (a candidate new sounding). *A sounding covers it but
    did not fire* = a **wording gap** (add the instance to its Smell/Move, lands like a §A item), OR
