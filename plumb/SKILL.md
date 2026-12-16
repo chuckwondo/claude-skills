@@ -1,34 +1,20 @@
 ---
 name: plumb
 description: >-
-  Structural design review that ranks findings by leverage: the single most
-  load-bearing change first, measured by tracing a flaw to what consumes it
-  downstream, and judges a diff, plan, or described design against the principle
-  itself rather than the surrounding code, so conforming to a bad established
-  pattern is itself a finding. Asks whether the code has the right SHAPE (not
-  whether it works, which is code-review, nor whether it is minimal, which is
-  ponytail-review). Probes against principled "soundings", grouped into ten: correct by
-  construction (make illegal states unrepresentable, model the domain with types
-  not primitives / primitive obsession, model outcomes as typed values /
-  discriminated unions / Result, totality, sound typing); one source of truth
-  (DRY); focused parts with clean seams (low coupling, cohesion, encapsulation,
-  keep behavior near its data / feature envy, command-query separation, no dead
-  ends); a
-  functional core with effects injected at the edges (sans-IO / ports-and-adapters
-  / hexagonal architecture / dependency injection); faithful round-trips
-  (faithfulness, symmetry); match strictness to the requirement (proportional
-  response grounded in the source, RFC 2119); names that encode shape; put each
-  check in the right tier; reversibility (hard-to-undo vs easy-to-undo decisions);
-  and verifying by running the breaking case. Works on a
-  greenfield repo (nothing to conform to) and a brownfield one (where the
-  established pattern may itself be the fault to push against). Use when reviewing
-  structure/modeling, or when designing a new type, module, API, or check and you
-  want the shape right before building. Triggers: "plumb", "is this modeled
-  right", "design review", "structural review", "review the shape", "review my
-  plan/design", "how should I model this", "should this be a sum type / Result",
-  "is this sans-IO", "functional core imperative shell", "ports and adapters",
-  "hexagonal architecture", "make illegal states unrepresentable",
-  "command-query separation", "is this out of plumb".
+  Structural design review: asks whether a diff, plan, or described design has
+  the right shape, not whether it works or whether it is minimal, which other
+  reviews cover. Use when reviewing how code is structured or modeled, or
+  before building a new type, module, API, or check. Triggers: "plumb", "design
+  review", "structural review", "review the shape", "is this modeled right",
+  "how should I model this", "review my plan/design", "should this be a sum
+  type / Result", "is this out of plumb". Checks principles and smells such as
+  making illegal states unrepresentable, primitive obsession, totality, sound
+  typing, DRY, coupling, cohesion, encapsulation, feature envy, command-query
+  separation, sans-IO, functional core and imperative shell, ports and
+  adapters, hexagonal architecture, dependency injection, faithful round-trips,
+  strictness proportional to the requirement (RFC 2119), names that encode
+  shape, checks in the right tier, reversibility, and running the breaking
+  case.
 ---
 
 # Plumb
