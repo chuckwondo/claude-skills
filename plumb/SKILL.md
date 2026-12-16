@@ -524,15 +524,32 @@ Write the list as plain Markdown, never inside a code block, and never wrap a
 finding in backticks. Each item gives the sounding's name in bold, exactly as the
 Sounding names list gives it, then the location in parentheses (a `file:line` or a
 component), a colon, and what is off. It ends with **Park:**, **Move:**, or
-both. **Park:** gives the reason the finding waits (see the Working note that
-begins "Measure that leverage"). **Move:** gives the change to make now, in the
+both. **Park:** gives one of these reasons (see the Working note that begins
+"Measure that leverage"): out of scope, because the fix lies outside the
+change's boundary; unreachable, because the design keeps every consumer from
+the bad state (a lone trusted constructor already upholds it), not because
+none reads it today or because two copies of a rule agree today; or, for an
+instance, with its cause. When none applies, the item has a **Move:** and no
+**Park:**. **Move:** gives the change to make now, in the
 change under review. When an item has both, **Park:** comes first and the
 **Move:** is a stopgap. The name is also the sounding's heading in this file and
 in EXAMPLES.md, so a reader can find its definition and a worked example. Lead
-with the single highest-leverage change if there is one. End with `net: <the one
-change that matters most>`, or `Plumb is true.` when nothing structural is off.
+with the single highest-leverage change if there is one. Close the findings with
+`net: <the one change that matters most>`, or with `Plumb is true.` when nothing
+structural is off.
+When whoever asked for the review gives a rule about which findings to raise
+with the change's author, or in what order, the rule changes neither a
+finding's item nor its rank. Neither the rule nor its test, that no user sees
+the defect today, is a reason to park. Nor does the rule reach `net:`, which
+gives the highest-leverage change and the reason it has the most leverage.
+After `net:` (or `Plumb is true.`), list what to ask the author. A rule about
+which findings to raise holds back the rest, and the list sends each finding
+it holds back to a filed follow-up issue. A rule about order only orders the
+list, and does not hold back any finding. The list can include a finding
+referred to another review, labeled with that review.
 Route correctness bugs to code-review and over-engineering to ponytail-review
-*by name*, not here.
+*by name*, not here. Such a finding is not an item and takes no rank, so list
+it, unnumbered, under a line that refers it to that review, before `net:`.
 
 A cause (see the Working note that begins "Measure that leverage") lists its
 instances as unnumbered bullets under it, each with its own name, location, and
@@ -626,7 +643,10 @@ phoning home.
 - Measure that leverage by tracing the flaw to what *consumes* it. A mislabeled
   case or a lying name is a nit until you follow it downstream to the thing it
   breaks: a check it defeats, a caller it silently misleads; the blast radius
-  sets the rank, not the size of the local wrongness. Trace against a second target
+  sets the rank, not the size of the local wrongness. Count every consumer the
+  design allows, not only the ones that exist today: a state that nothing reads
+  yet ranks by the reader the design intends for it, and two copies that agree
+  today rank by the edit that makes them differ. Trace against a second target
   too: the work's own *charter* (the issue's stated motivation), since a diff can be
   flawless in *what it does* and still under-deliver the issue it claims to close, and
   a half-delivered charter is itself a leverage finding. Trace upstream as well,
@@ -643,14 +663,17 @@ phoning home.
   symptoms it keeps producing. A move inside the change that removes some of the
   instances goes under the cause as a stopgap, not above it. The downstream trace
   also splits *fix*
-  from *note-and-park*, and a park has two reasons. *Unreachable*: the bad state
-  has no path to a consumer (a lone trusted constructor already upholds it), so
-  name it and give the cost-vs-risk in a line. *Out-of-scope*: the defect is
+  from *note-and-park*, by the reasons a **Park:** gives (see Output).
+  *Unreachable*: name the design that keeps every consumer out, and give the
+  cost-vs-risk in a line. *Out-of-scope*: the defect is
   reachable and load-bearing, but the fix lives outside the change's agreed
   boundary (a sibling module's crash on the same input the new rule flags); park
-  it to a *filed follow-up issue*, a routed action, not a note that rots. Park a
-  shared cause once, as one issue for the cause, not one per instance. Fix a
-  dead end (`no-dead-ends`) whose workaround recurs in the change rather than park it.
+  it to a *filed follow-up issue*, a routed action, not a note that rots. A
+  rule from whoever asked for the review (e.g., only defects a user would see,
+  ranked by user-visible effect) is not a reason to park, because it decides
+  only the list for the author that Output describes. Park a shared cause
+  once, as one issue for the cause, not one per instance. Fix a dead end
+  (`no-dead-ends`) whose workaround recurs in the change rather than park it.
 - Prefer the change that makes an illegal state *unrepresentable* over the one that
   adds a guard.
 - Judge against the ideal, not the incumbent. A widespread bad pattern is a bigger
