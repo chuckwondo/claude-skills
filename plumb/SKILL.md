@@ -504,11 +504,11 @@ of them meet. The map (from the observed co-fires):
 
 **Review mode**: a numbered list of findings ranked most-leverage-first, then a
 summary. When there are findings, lead the list with the line
-`N soundings violated, most leverage first:`, where N counts the numbered
-findings (`1 sounding violated, most leverage first:` for one). A whole report
-reads like this:
+`N findings, most leverage first:`, where N counts the numbered findings, and
+an instance counts as part of its cause (`1 finding, most leverage first:` for
+one). A whole report reads like this:
 
-3 soundings violated, most leverage first:
+3 findings, most leverage first:
 
 1. **illegal-is-impossible** `store.py:88`: Two producers write one key with no
    coordination.
@@ -584,11 +584,14 @@ paragraph of its own, in this order:
   change under review. When an item has both, **Park:** comes first and the
   **Move:** is a stopgap.
 
-Lead with the single highest-leverage change if there is one. After the
-findings, write **Net:** with the one change that matters most and, after
-"because", why it has the most leverage, or write `Plumb is true.` when nothing
-structural is off. Either one is followed by the summary list, with every line
-present even when its answer is nothing:
+After the findings, write the **Net:** line in this form, with the reason after
+"because", so a reader can check that the change was picked by its leverage:
+
+`**Net:** <the one change that matters most>, because <why it has the most leverage>.`
+
+When nothing structural is off, write `Plumb is true.` instead. Either one is
+followed by the summary list, with every line present even when its answer is
+nothing:
 
 - **Sent to the correctness lane:** and **Sent to the minimality lane:** give
   the findings referred to each lane.
