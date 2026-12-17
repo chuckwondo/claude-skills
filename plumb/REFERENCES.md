@@ -11,9 +11,9 @@ year. This is the skill's own `source-sets-strictness` (verify the source; a
 citation is a claim) turned on its own documentation. Where a concept has no
 source that maps **exactly**, this file says so and cites nothing rather than
 reach for a loose match: a loose citation is worse than none, because a reader
-who knows the term trusts the mapping and is misled. Three soundings
-(`say-what-you-mean`, `right-check-right-place`, `break-it-till-you-make-it`)
-are deliberate parks for that reason.*
+who knows the term trusts the mapping and is misled. The soundings
+`say-what-you-mean`, `right-check-right-place`, and `break-it-till-you-make-it`
+are uncited on purpose for that reason.*
 
 *Division of labor with [Correct by
 Construction](https://github.com/chuckwondo/digital-garden/blob/main/content/correct-by-construction.md):
@@ -202,7 +202,7 @@ guide.*
 
 **Names encode shape.**
 
-**Park: cited nothing on purpose.** The nearest canonical term, Kent Beck's
+**Uncited on purpose.** The nearest canonical term, Kent Beck's
 *intention-revealing names*, is about a name *reading clearly*; this sounding is
 narrower and different: a name must be honest about the type's *shape* (a
 `*Result` that is really a value-plus-failures record is a lying name, not merely
@@ -213,10 +213,10 @@ gap is the honest move.
 
 **Put each check where it belongs.**
 
-**Park: plumb's own synthesis.** The rule (cheap local invariants at
-construction; cross-cutting or data-scanning checks in an opt-in pass) is a
-composition of ideas that already have homes elsewhere in this file (construction
-control in `correct-by-construction`, proportionality in
+**Uncited on purpose, because it is plumb's own synthesis.** The rule (cheap
+local invariants at construction; cross-cutting or data-scanning checks in an
+opt-in pass) is a composition of ideas that already have homes elsewhere in this
+file (construction control in `correct-by-construction`, proportionality in
 `source-sets-strictness`) rather than a single named principle with its own
 literature. Nothing to cite here that the other sections don't already carry.
 
@@ -228,11 +228,11 @@ literature. Nothing to cite here that the other sections don't already carry.
   *IEEE Software* 20(5), September/October 2003, pp. 11-13. It explains why some
   decisions get early care: "Why do people feel the need to get some things
   right early in the project? The answer, of course, is because they perceive
-  those things as hard to change." It also states the sounding's Move: "one of
-  an architect's most important tasks is to remove architecture by finding ways
-  to eliminate irreversibility in software designs." Verified 2026-12-13 against
-  the author's PDF, which prints the issue as July/August 2003, but the IEEE
-  record gives September/October.
+  those things as hard to change." It also states part of the sounding's Move:
+  "one of an architect's most important tasks is to remove architecture by
+  finding ways to eliminate irreversibility in software designs." Verified
+  2026-12-13 against the author's PDF, which prints the issue as July/August
+  2003, but the IEEE record gives September/October.
   <https://martinfowler.com/ieeeSoftware/whoNeedsArchitect.pdf>; publication
   record: <https://doi.org/10.1109/MS.2003.1231144>
 
@@ -240,12 +240,12 @@ literature. Nothing to cite here that the other sections don't already carry.
 
 **Verify by running the breaking case, not by reasoning.**
 
-**Park: the obvious cite doesn't fit.** Property-based testing (Koen Claessen &
-John Hughes, "QuickCheck," ICFP 2000, DOI 10.1145/351240.351266) is the tempting
-anchor, but it founds *random property testing* broadly; the minimal-failing-case
-*shrinking* that would make it about running the breaking case is not this
-sounding's claim either. The round-trip half of QuickCheck's lineage is already
-cited under `there-and-back-again` (Wlaschin). Rather than force a loose match,
-this sounding stays uncited: it is an operating discipline (name the assumption,
-construct the legal input that violates it, run it), not a restatement of a
-named result.
+**Uncited on purpose, because the obvious cite doesn't fit.** Property-based
+testing (Koen Claessen & John Hughes, "QuickCheck," ICFP 2000, DOI
+10.1145/351240.351266) is the tempting anchor, but it founds *random property
+testing* broadly; the minimal-failing-case *shrinking* that would make it about
+running the breaking case is not this sounding's claim either. The round-trip
+half of QuickCheck's lineage is already cited under `there-and-back-again`
+(Wlaschin). Rather than force a loose match, this sounding stays uncited: it is
+an operating discipline (name the assumption, construct the legal input that
+violates it, run it), not a restatement of a named result.
