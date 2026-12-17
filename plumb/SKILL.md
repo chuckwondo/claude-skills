@@ -506,59 +506,52 @@ of them meet. The map (from the observed co-fires):
 **Review mode**: a numbered list of findings ranked most-leverage-first, then a
 summary. When there are findings, lead the list with the line
 `N findings, most leverage first:`, where N counts the numbered findings
-(`1 finding, most leverage first:` for one). A whole report reads like this:
+(`1 finding, most leverage first:` for one). A whole report follows this
+template, where each part in square brackets is a slot to fill as this section
+defines that part. The number of findings, which of them park, and their
+instances follow the case, not the template:
 
-3 findings, most leverage first:
+[N] findings, most leverage first:
 
-1. **illegal-is-impossible** `store.py:88`: Two producers write one key with no
-   coordination.
+1. **[sounding name]** `[file:line]`: [what is off].
 
-   Failure scenario: B overwrites half of A's pair, so a reader gets A's name
-   with B's old email.
+   Failure scenario: [failure scenario].
 
-   Why the obvious fix is wrong: a lock only orders the two writes, so B still
-   replaces half of A's pair after A finishes.
+   [table of states, when the list of parts calls for one]
 
-   **Move:** make the pairing a single owned type.
+   Why the obvious fix is wrong: [why the obvious fix is wrong].
 
-2. **no-dead-ends** `client.py:42`: Tests patch `_build_request` to see the URL.
+   **Move:** [the move].
 
-   Failure scenario: A bug in how `send()` uses the URL goes unseen, because the
-   tests stop at the patched builder.
+2. **[sounding name]** `[file:line]`: [what is off].
 
-   **Park:** the fix belongs to the HTTP module, outside this change, and costs
-   a new public `build_request()` in that module's API, so it goes to a filed
-   follow-up issue.
+   Failure scenario: [failure scenario].
 
-3. **not-stringly-typed** `orders.py:12`: An order's status stays a string that
-   three call sites compare by hand.
+   **Park:** [the reason the fix waits, from the list of parts].
 
-   Failure scenario: Billing starts sending `"Returned"`, all three comparisons
-   test for `"returned"`, and each one treats the order as open.
+3. **[sounding name]** `[file:line]`: [what is off].
 
-   **Park:** a `Status` enum touches the billing schema, outside this change, so
-   it goes to a filed follow-up issue.
+   Failure scenario: [failure scenario].
 
-   **Move:** as a stopgap, route this change's comparisons through one
-   `is_open()` helper.
+   **Park:** [the reason the fix waits, from the list of parts].
 
-   - **no-case-left-behind** `ship.py:40`: The `if/elif` chain has no branch
-     for `"returned"`.
+   **Move:** as a stopgap, [the move].
 
-     **Move:** the stopgap's helper handles it.
+   - **[sounding name]** `[file:line]`: [what is off].
 
-   - **one-source-of-truth** `report.py:9`: It keeps its own copy of the status
-     list.
+     **Move:** [the move].
+
+   - **[sounding name]** `[file:line]`: [what is off].
 
      **Park:** with the cause.
 
-**Net:** make the store's producer pairing a single owned type, because every
-reader of the key can get a pair that no producer wrote.
+**Net:** [the one change that matters most], because [why it has the most
+leverage].
 
-- **Sent to the correctness lane:** nothing.
-- **Sent to the minimality lane:** nothing.
-- **Checked, no problems:** `effects-at-edges`, `nothing-lost-in-translation`.
-- **Not checked:** the breaking case for finding 1 was not run.
+- **Sent to the correctness lane:** [referred findings, or nothing].
+- **Sent to the minimality lane:** [referred findings, or nothing].
+- **Checked, no problems:** [soundings].
+- **Not checked:** [what the review did not verify].
 
 Write the report as plain Markdown, never inside a code block, and never wrap a
 finding in backticks. An item opens with its claim line: the sounding's name in

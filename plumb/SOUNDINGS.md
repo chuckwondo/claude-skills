@@ -47,8 +47,8 @@ of these ids, and a number above 10 never is.
 
 ## Reading a finding
 
-[SKILL.md's Output section](SKILL.md#output) shows a whole report and defines
-its parts.
+[SKILL.md's Output section](SKILL.md#output) gives a whole report's template
+and defines its parts.
 
 ## Where the names come from
 
