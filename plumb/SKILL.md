@@ -502,61 +502,125 @@ of them meet. The map (from the observed co-fires):
 
 ## Output
 
-**Review mode**: a numbered list ranked most-leverage-first. When there are
-findings, lead the list with the line `Soundings violated (most-leverage first):`,
-then one item per finding, written like this:
+**Review mode**: a numbered list of findings ranked most-leverage-first, then a
+summary. When there are findings, lead the list with the line
+`N soundings violated, most leverage first:`, where N counts the numbered
+findings (`1 sounding violated, most leverage first:` for one). A whole report
+reads like this:
 
-1. **illegal-is-impossible** (`store.py:88`): Two producers write one key with no
-   coordination. **Move:** make the pairing a single owned type.
-2. **no-dead-ends** (`client.py:42`): Tests patch `_build_request` to see the URL.
-   **Park:** the fix belongs to the HTTP module, outside this change, so it goes to
-   a filed follow-up issue.
-3. **not-stringly-typed** (`orders.py:12`): An order's status stays a string that
-   three call sites compare by hand. **Park:** a `Status` enum touches the billing
-   schema, outside this change, so it goes to a filed follow-up issue. **Move:** as
-   a stopgap, route this change's comparisons through one `is_open()` helper.
-   - **no-case-left-behind** (`ship.py:40`): The `if/elif` chain has no branch for
-     `"returned"`. **Move:** the stopgap's helper handles it.
-   - **one-source-of-truth** (`report.py:9`): It keeps its own copy of the
-     status list. **Park:** with the cause.
+3 soundings violated, most leverage first:
 
-Write the list as plain Markdown, never inside a code block, and never wrap a
-finding in backticks. Each item gives the sounding's name in bold, exactly as the
-Sounding names list gives it, then the location in parentheses (a `file:line` or a
-component), a colon, and what is off. It ends with **Park:**, **Move:**, or
-both. **Park:** gives one of these reasons (see the Working note that begins
-"Measure that leverage"): out of scope, because the fix lies outside the
-change's boundary; unreachable, because the design keeps every consumer from
-the bad state (a lone trusted constructor already upholds it), not because
-none reads it today or because two copies of a rule agree today; or, for an
-instance, with its cause. When none applies, the item has a **Move:** and no
-**Park:**. **Move:** gives the change to make now, in the
-change under review. When an item has both, **Park:** comes first and the
-**Move:** is a stopgap. The name is also the sounding's heading in this file and
-in EXAMPLES.md, so a reader can find its definition and a worked example. Lead
-with the single highest-leverage change if there is one. Close the findings with
-`net: <the one change that matters most>`, or with `Plumb is true.` when nothing
-structural is off.
-When whoever asked for the review gives a rule about which findings to raise
-with the change's author, or in what order, the rule changes neither a
-finding's item nor its rank. Neither the rule nor its test, that no user sees
-the defect today, is a reason to park. Nor does the rule reach `net:`, which
-gives the highest-leverage change and the reason it has the most leverage.
-After `net:` (or `Plumb is true.`), list what to ask the author. A rule about
-which findings to raise holds back the rest, and the list sends each finding
-it holds back to a filed follow-up issue. A rule about order only orders the
-list, and does not hold back any finding. The list can include a finding
-referred to another lane, labeled with that lane.
+1. **illegal-is-impossible** `store.py:88`: Two producers write one key with no
+   coordination.
+
+   Failure scenario: B overwrites half of A's pair, so a reader gets A's name
+   with B's old email.
+
+   Why the obvious fix is wrong: a lock only orders the two writes, so B still
+   replaces half of A's pair after A finishes.
+
+   **Move:** make the pairing a single owned type.
+
+2. **no-dead-ends** `client.py:42`: Tests patch `_build_request` to see the URL.
+
+   Failure scenario: A bug in how `send()` uses the URL goes unseen, because the
+   tests stop at the patched builder.
+
+   **Park:** the fix belongs to the HTTP module, outside this change, so it goes
+   to a filed follow-up issue.
+
+3. **not-stringly-typed** `orders.py:12`: An order's status stays a string that
+   three call sites compare by hand.
+
+   Failure scenario: Billing starts sending `"Returned"`, all three comparisons
+   test for `"returned"`, and each one treats the order as open.
+
+   **Park:** a `Status` enum touches the billing schema, outside this change, so
+   it goes to a filed follow-up issue.
+
+   **Move:** as a stopgap, route this change's comparisons through one
+   `is_open()` helper.
+
+   - **no-case-left-behind** `ship.py:40`: The `if/elif` chain has no branch
+     for `"returned"`.
+
+     **Move:** the stopgap's helper handles it.
+
+   - **one-source-of-truth** `report.py:9`: It keeps its own copy of the status
+     list.
+
+     **Park:** with the cause.
+
+**Net:** make the store's producer pairing a single owned type, because every
+reader of the key can get a pair that no producer wrote.
+
+- **Sent to the correctness lane:** nothing.
+- **Sent to the minimality lane:** nothing.
+- **Checked, no problems:** `effects-at-edges`, `nothing-lost-in-translation`.
+- **Not checked:** the breaking case for finding 1 was not run.
+
+Write the report as plain Markdown, never inside a code block, and never wrap a
+finding in backticks. An item opens with its claim line: the sounding's name in
+bold, exactly as the Sounding names list gives it, then the location (a
+`file:line` in backticks, or a component), a colon, and what is off. The name is
+also the sounding's heading in this file and in EXAMPLES.md, so a reader can
+find its definition and a worked example. Each part after the claim line is a
+paragraph of its own, in this order:
+
+- Failure scenario: the specific input and consumer that turn the flaw into a
+  wrong outcome. This is the same downstream trace that set the finding's rank
+  (the caller that trusts the lie, the check it defeats), so you write it once
+  and it serves twice.
+- Why the obvious fix is wrong: on the highest-leverage finding only, after its
+  failure scenario and any table (see **Expand the load-bearing findings**),
+  the fix a reader would try first and why it falls short.
+- **Park:**, **Move:**, or both. **Park:** gives one of these reasons (see the
+  Working note that begins "Measure that leverage"): out of scope, because the
+  fix lies outside the change's boundary; unreachable, because the design keeps
+  every consumer from the bad state (a lone trusted constructor already upholds
+  it), not because none reads it today or because two copies of a rule agree
+  today; or, for an instance, with its cause. When none applies, the item has a
+  **Move:** and no **Park:**. **Move:** gives the change to make now, in the
+  change under review. When an item has both, **Park:** comes first and the
+  **Move:** is a stopgap.
+
+Lead with the single highest-leverage change if there is one. After the
+findings, write **Net:** with the one change that matters most and, after
+"because", why it has the most leverage, or write `Plumb is true.` when nothing
+structural is off. Either one is followed by the summary list, with every line
+present even when its answer is nothing:
+
+- **Sent to the correctness lane:** and **Sent to the minimality lane:** give
+  the findings referred to each lane.
+- **Checked, no problems:** the soundings that bear on this change and found
+  nothing.
+- **Not checked:** what the review did not verify, such as a breaking case it
+  did not run.
+
 Route correctness bugs to the correctness lane and over-engineering to the
 minimality lane, not here. Refer such a finding to its lane, never to a tool by
 its name, because the reader may review that lane with any tool. Such a finding
-is not an item and takes no rank, so list it, unnumbered, under a line that
-refers it to that lane, before `net:`.
+is not an item and takes no rank, so give it only on its lane's **Sent to**
+line, as its location and what is off, with a bullet for each when a lane gets
+more than one.
+
+When whoever asked for the review gives a rule about which findings to raise
+with the change's author, or in what order, the rule changes neither a
+finding's item nor its rank. Neither the rule nor its test, that no user sees
+the defect today, is a reason to park. Nor does the rule reach **Net:**, which
+gives the highest-leverage change and the reason it has the most leverage.
+Only such a rule adds the last part of the report: the line **Ask the author:**
+and a list of what to ask. Each entry cites a finding by its number, or a
+referred finding by its lane. A rule about which findings to raise holds back
+the rest, and the list sends each finding it holds back to a filed follow-up
+issue, which the person who ran plumb files. A rule about order only orders
+the list, and does not hold back any finding.
 
 A cause (see the Working note that begins "Measure that leverage") lists its
-instances as unnumbered bullets under it, each with its own name, location, and
-**Park:**, **Move:**, or both. Do not number or letter an instance, because the
-numbers rank findings and an instance is ranked with its cause.
+instances as unnumbered bullets under it, each with its own claim line and
+**Park:**, **Move:**, or both, but no failure scenario, because it shares its
+cause's. Do not number or letter an instance, because the numbers rank findings
+and an instance is ranked with its cause.
 
 **Sounding names.** A finding cites one of these names, which are listed in rank
 order. A cluster's name (`correct-by-construction`, `good-fences`,
@@ -583,25 +647,25 @@ order. A cluster's name (`correct-by-construction`, `good-fences`,
 - `measure-twice-cut-once`
 - `break-it-till-you-make-it`
 
-**Expand the load-bearing findings.** The one-liner is the scannable spine, not
-the whole report. For the highest-leverage finding, and for *every* note-and-park
-verdict (a "leave it" with no reasoning is the surest trigger for "wait, what's
-actually wrong?"), write a short block beneath the line that pre-empts the
-follow-up question, in three beats:
+**Expand the load-bearing findings.** The claim line is the scannable spine, not
+the whole finding. For the highest-leverage finding, and for *every* parked
+finding (a "leave it" with no reasoning is the surest trigger for "wait, what's
+actually wrong?"), the finding's paragraphs pre-empt the follow-up question:
 
-- **The concrete instance**: the exact illegal value, state, or call, spelled
-  out (`Moment(naive, SECOND)`), never "an invalid combination." When the smell
-  is an illegal state left representable, count the states and show the legal
-  slice: a three-row table beats a paragraph.
-- **The failure scenario**: the specific input and consumer that turn the flaw
-  into a wrong outcome. This is the same downstream trace that set the finding's
-  rank (the caller that trusts the lie, the check it defeats), so you write it
-  once and it serves twice.
-- **Why the obvious fix is wrong, or what the real fix costs**, so the reader
-  neither reaches for the naive fix nor, on a park, wonders why you didn't act.
+- **The concrete instance**: its failure scenario spells out the exact illegal
+  value, state, or call (`Moment(naive, SECOND)`), never "an invalid
+  combination." When the smell is an illegal state left representable, count
+  the states and show the legal slice in a table after the failure scenario,
+  because a three-row table beats a paragraph.
+- **Why the obvious fix is wrong, or what the real fix costs**: the
+  highest-leverage finding says why the obvious fix is wrong in a paragraph of
+  its own, and a parked finding's **Park:** says what the real fix costs, so
+  the reader neither reaches for the naive fix nor, on a park, wonders why you
+  didn't act.
 
-Leave the tail as one-liners; expanding a nit is noise. The test: if a reader
-would reasonably reply "explain that one," it needed the block up front.
+Keep every other finding to its claim line, failure scenario, and **Park:** or
+**Move:**, because expanding a nit is noise. The test: if a reader would
+reasonably reply "explain that one," it needed the expansion up front.
 
 **Guide mode**: walk the soundings as questions for the design at hand, each
 labeled with its sounding's name, answer each for the specific case (not in the

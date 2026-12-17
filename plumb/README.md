@@ -62,11 +62,13 @@ Plumb has two modes:
 
 - **Review** (the default) reports findings ranked by leverage, so the flaw
   whose effects reach furthest downstream comes first. Each finding starts with
-  the name of the sounding (the principle) it breaks and ends with **Move:**
-  (the change to make now), **Park:** (why the fix waits, and where it goes),
-  or both. The report ends with `net:` and the one change that matters most,
-  or with `Plumb is true.` when nothing structural is off. See
-  [Reading a finding](SOUNDINGS.md#reading-a-finding) for an example.
+  the name of the sounding (the principle) it breaks, gives a failure
+  scenario, and ends with **Move:** (the change to make now), **Park:** (why
+  the fix waits, and where it goes), or both. After the findings, **Net:**
+  gives the one change that matters most, or plumb says `Plumb is true.` when
+  nothing structural is off. A summary then lists what plumb sent to the other
+  lanes, the soundings that found nothing, and what the review did not check.
+  See [SKILL.md's Output section](SKILL.md#output) for an example.
 - **Guide** (say "guide" or "before I build") is for a design you have in
   mind but have not written up. Describe it in a sentence or two, and point to
   the code it will touch, if any. Plumb asks each sounding as a question about
