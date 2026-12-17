@@ -4,10 +4,9 @@ A sounding is one principle plumb checks a design against. Every finding plumb
 reports starts with the short name of the sounding it found broken.
 
 *Copied from [SKILL.md](SKILL.md), which wins where the two differ. The table
-gives the names in the order of SKILL.md's headings, each "What it asks" cell
-is the opening sentence of the linked section, and the example under "Reading
-a finding" is the example in SKILL.md's Output section, so a commit that
-changes any of these in SKILL.md copies the change here too.*
+gives the names in the order of SKILL.md's headings, and each "What it asks"
+cell is the opening sentence of the linked section, so a commit that changes
+any of these in SKILL.md copies the change here too.*
 
 | Name | What it asks | Sources | Was |
 | --- | --- | --- | --- |
@@ -48,23 +47,8 @@ of these ids, and a number above 10 never is.
 
 ## Reading a finding
 
-1. **illegal-is-impossible** (`store.py:88`): Two producers write one key with
-   no coordination. **Move:** make the pairing a single owned type.
-2. **no-dead-ends** (`client.py:42`): Tests patch `_build_request` to see the
-   URL. **Park:** the fix belongs to the HTTP module, outside this change, so it
-   goes to a filed follow-up issue.
-3. **not-stringly-typed** (`orders.py:12`): An order's status stays a string
-   that three call sites compare by hand. **Park:** a `Status` enum touches the
-   billing schema, outside this change, so it goes to a filed follow-up issue.
-   **Move:** as a stopgap, route this change's comparisons through one
-   `is_open()` helper.
-   - **no-case-left-behind** (`ship.py:40`): The `if/elif` chain has no branch
-     for `"returned"`. **Move:** the stopgap's helper handles it.
-   - **one-source-of-truth** (`report.py:9`): It keeps its own copy of the
-     status list. **Park:** with the cause.
-
-[SKILL.md's Output section](SKILL.md#output) defines **Move** and **Park**, and
-says when a finding carries both or lists others as bullets under it.
+[SKILL.md's Output section](SKILL.md#output) shows a whole report and defines
+its parts.
 
 ## Where the names come from
 
@@ -126,8 +110,8 @@ A name for a new sounding meets these rules:
 
 - A name is a memory aid, not a definition. It may be vague, but it must not
   point at a different sounding or read as the opposite rule.
-- A name states the desired state, not the problem, because findings sit under
-  "Soundings violated".
+- A name states the desired state, not the problem, because a finding reports
+  its sounding as violated.
 - A name may borrow a phrase, as `there-and-back-again` borrows *The Hobbit*'s
   subtitle, if a reader who misses the borrowing still gets the idea.
 - The form is lowercase with hyphens. It cannot be a Python identifier, so it

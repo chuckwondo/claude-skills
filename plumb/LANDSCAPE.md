@@ -100,7 +100,7 @@ Candidate to *cite* from soundings 1/3/6 rather than differentiate against.
 - **OneRedOak Claude Code Workflows**: a design-review *workflow template* (process
   scaffold, not a principle set).
 - **NeoLabHQ Review Local Changes**: multi-agent *correctness* review → routes to
-  plumb's `code-review` deferral, not plumb.
+  the correctness lane plumb defers to, not plumb.
 
 ---
 
@@ -289,7 +289,7 @@ disposition:
   - **Protected Variations / Indirection / Pure Fabrication** → design *devices*, not
     fault-probes: covered by 10/15/6/8 where legit, and their over-applied forms (protecting a
     variation that never varies, indirection for one implementation) are **ponytail's** turf,
-    deferred by name. Non-gaps.
+    deferred to the minimality lane. Non-gaps.
 - **Temporal coupling** (must-call-A-before-B, no explicit state machine). Same probe as the
   Tier-2 illegal-transitions candidate (the smell; typestate is the move). → **merged into and
   broadened that Tier-2 entry above**, not a separate candidate.
