@@ -54,13 +54,14 @@ Plumb's altitude is above both: *is the design the right shape?*
 > The soundings are organized into **clusters** whose facets reinforce each
 > other, interleaved with standalone soundings, ordered by *leverage* (the ones
 > that most often carry the load-bearing finding come first). Cite a facet or a
-> standalone sounding by its name (`not-stringly-typed`, `have-it-or-eat-it`) in a
-> finding, never a cluster's name. A cluster is one review station with several
-> questions, not one blurred principle: each facet keeps its own Smell and Move.
-> How the clusters reinforce each other is mapped at the end. A worked example for
-> every facet (a real trigger and its move, drawn from the dogfood log) lives in
-> [EXAMPLES.md](EXAMPLES.md); the verified primary source behind each named concept
-> (DRY, information hiding, CQS, …) lives in [REFERENCES.md](REFERENCES.md).
+> standalone sounding by its name (`not-stringly-typed`, `one-source-of-truth`)
+> in a finding, never a cluster's name. A cluster is one review station with
+> several questions, not one blurred principle: each facet keeps its own Smell
+> and Move. How the clusters reinforce each other is mapped at the end. A worked
+> example for every facet (a real trigger and its move, drawn from the dogfood
+> log) lives in [EXAMPLES.md](EXAMPLES.md); the verified primary source behind
+> each named concept (DRY, information hiding, CQS, …) lives in
+> [REFERENCES.md](REFERENCES.md).
 
 ### correct-by-construction
 

@@ -1578,9 +1578,10 @@ from covjson-msgspec #113 (self-authored).*
 zarr-python's rectilinear chunk-grid spec encodes a dimension's chunks as a bare
 int, a list of ints, or `[value, count]` run-length-encoded pairs. That RLE
 encoding is a fresh wire format, not in a released version of the spec. Right
-now it is easy to undo: nothing in the wild uses it, so it can still change.
-The moment data written in this format exists in the wild, it becomes hard to
-undo, because every existing reader would break if the format then changed.
+now it is easy to undo because nothing in the wild uses it, so it can still
+change. The moment data written in this format exists in the wild, it becomes
+hard to undo, because every existing reader would break if the format then
+changed.
 
 ### Problem
 
