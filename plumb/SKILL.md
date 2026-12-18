@@ -578,10 +578,11 @@ paragraph of its own, in this order:
   every consumer from the bad state (a lone trusted constructor already upholds
   it), not because none reads it today or because two copies of a rule agree
   today; or, for an instance, with its cause. A numbered finding's **Park:**
-  also says what the real fix costs, so the reader does not wonder why you did
-  not act. When none applies, the item has a **Move:** and no **Park:**.
-  **Move:** gives the change to make now, in the change under review. When an
-  item has both, **Park:** comes first and the **Move:** is a stopgap.
+  also says what the real fix would change (the files, signatures, or callers),
+  so whoever takes it up knows its size. When none applies, the item has a
+  **Move:** and no **Park:**. **Move:** gives the change to make now, in the
+  change under review. When an item has both, **Park:** comes first and the
+  **Move:** is a stopgap.
 
 After the findings, write the **Net:** line in this form, with the reason after
 "because", so a reader can check that the change was picked by its leverage:
