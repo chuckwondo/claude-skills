@@ -504,14 +504,17 @@ of them meet. The map (from the observed co-fires):
 ## Output
 
 **Review mode**: a numbered list of findings ranked most-leverage-first, then a
-summary. When there are findings, lead the list with the line
-`N findings, most leverage first:`, where N counts the numbered findings
-(`1 finding, most leverage first:` for one). A whole report follows this
-template, where each part in square brackets is a slot to fill as this section
-defines that part. The number of findings, which of them park, and their
-instances follow the case, not the template:
+summary. When there are findings, lead the list with the line `N findings (F to
+fix now, P parked), most leverage first:`, where N counts the numbered findings
+(`1 finding (...)` for one), P counts those with a **Park:**, and F counts the
+rest. When any parked finding also has a **Move:**, add how many do: `(F to fix
+now, P parked, S with a stopgap)`. Instances are not counted. A whole report
+follows this template, where each part in square brackets is a slot to fill as
+this section defines that part. The number of findings, which of them park, and
+their instances follow the case, not the template:
 
-[N] findings, most leverage first:
+[N] findings ([F] to fix now, [P] parked, [S] with a stopgap), most leverage
+first:
 
 1. **[sounding name]** `[file:line]`: [what is off].
 
@@ -545,8 +548,8 @@ instances follow the case, not the template:
 
      **Park:** with the cause.
 
-**Net:** [the one change that matters most], because [why it has the most
-leverage].
+**Highest leverage:** [the one change that matters most], because [why it has
+the most leverage].
 
 - **Sent to the correctness lane:** [referred findings, or nothing].
 - **Sent to the minimality lane:** [referred findings, or nothing].
@@ -584,13 +587,16 @@ paragraph of its own, in this order:
   change under review. When an item has both, **Park:** comes first and the
   **Move:** is a stopgap.
 
-After the findings, write the **Net:** line in this form, with the reason after
-"because", so a reader can check that the change was picked by its leverage:
+After the findings, write the **Highest leverage:** line in this form, with the
+reason after "because", so a reader can check that the change was picked by its
+leverage. It gives one change and does not sum up the findings, because the
+opening line already counts them:
 
-`**Net:** <the one change that matters most>, because <why it has the most leverage>.`
+`**Highest leverage:** <the one change that matters most>, because <why it has the most leverage>.`
 
-When the change that matters most is parked, **Net:** gives that change, not its
-stopgap, because a stopgap ranks under the cause it partly fixes.
+When the change that matters most is parked, **Highest leverage:** gives that
+change, not its stopgap, because a stopgap ranks under the cause it partly
+fixes.
 
 When nothing structural is off, write `Plumb is true.` instead. Either one is
 followed by the summary list, with every line present even when its answer is
@@ -608,11 +614,11 @@ nothing:
   did not run.
 
 When whoever asked for the review gives a rule about which findings to raise
-with the change's author, or in what order, the rule changes neither a
-finding's item nor its rank. Neither the rule nor its test, that no user sees
-the defect today, is a reason to park. Nor does the rule reach **Net:**, which
-gives the highest-leverage change and the reason it has the most leverage.
-Only such a rule adds the last part of the report: the line **Ask the author:**
+with the change's author, or in what order, the rule changes neither a finding's
+item nor its rank. Neither the rule nor its test, that no user sees the defect
+today, is a reason to park. Nor does the rule reach **Highest leverage:**, which
+gives the change that matters most and the reason it has the most leverage. Only
+such a rule adds the last part of the report: the line **Ask the author:**
 and a list of what to ask. Each entry cites a finding by its number, or a
 referred finding by its lane. A rule about which findings to raise holds back
 the rest, and the list sends each finding it holds back to a filed follow-up
