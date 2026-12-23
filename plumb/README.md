@@ -61,14 +61,15 @@ Type `/plumb` followed by what to review (or mention "plumb" in a request):
 Plumb has two modes:
 
 - **Review** (the default) reports findings ranked by leverage, so the flaw
-  whose effects reach furthest downstream comes first. Each finding starts with
-  the name of the sounding (the principle) it breaks, gives a failure
-  scenario, and ends with **Move:** (the change to make now), **Park:** (why
-  the fix waits, and where it goes), or both. After the findings, **Net:**
-  gives the one change that matters most and why it has the most leverage, or
-  plumb says `Plumb is true.` when nothing structural is off. A summary then
-  lists what plumb sent to the other lanes, the soundings that found nothing,
-  and what the review did not check.
+  whose effects reach furthest downstream comes first. The opening line counts
+  the findings to fix now and those parked. Each finding starts with the name of
+  the sounding (the principle) it breaks, gives a failure scenario, and ends
+  with **Move:** (the change to make now), **Park:** (why the fix waits, and
+  where it goes), or both. After the findings, **Highest leverage:** gives the
+  one change that matters most and why it has the most leverage, or plumb says
+  `Plumb is true.` when nothing structural is off. A summary then lists what
+  plumb sent to the other lanes, the soundings that found nothing, and what the
+  review did not check.
   See [SKILL.md's Output section](SKILL.md#output) for the report's template.
 - **Guide** (say "guide" or "before I build") is for a design you have in
   mind but have not written up. Describe it in a sentence or two, and point to

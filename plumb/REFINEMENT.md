@@ -268,9 +268,10 @@ because a method that can only produce declines is not a filter, it is a rubber 
    standard:** have the agent do the work first, then review its own output in the same context.
    `#22` did this by accident and its two self-plumb runs were the most informative in the set.
 4. **Grade what the field experienced.** The arms grade *did the finding appear anywhere in the
-   output*. A reader experiences *did I act on it*, which is rank, and whether the **Net:** line
-   names it. Grading presence when the complaint is about salience is why "the cue decides rank, not
-   presence" keeps falling out of these triages as a byproduct rather than as the thing measured.
+   output*. A reader experiences *did I act on it*, which is rank, and whether the **Highest
+   leverage:** line names it. Grading presence when the complaint is about salience is why "the cue
+   decides rank, not presence" keeps falling out of these triages as a byproduct rather than as the
+   thing measured.
 5. **Split the disposition.** "DECLINED as framed" collapses two different judgments. Prefer stating
    them separately: the *observation* (confirmed, and at what rate) and the *prescription* (declined,
    and on what evidence). A model explaining its own behavior is confabulating even when the behavior
