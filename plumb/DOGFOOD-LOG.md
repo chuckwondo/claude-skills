@@ -3839,5 +3839,28 @@ contributor's diff). Those two are the only existing non-`self` data.*
   of the code, tests, and documents under review, and wrote the field note and
   this entry. The maintainer's questions produced the true shapes of lessons 3
   and 4 and caught the refused-text tests in lesson 2. The runs drove mostly
-  the work. Each candidate's tag is the field note's guess, and the triage
-  protocol has not run on any of them.
+  the work. Each candidate's tag is the field note's guess. The triage protocol
+  then ran on each lesson, rerunning its cases, and the maintainer approved
+  each outcome:
+  - Lesson 1 is A21, on watch, as a wording gap rather than a coverage gap.
+    Generated broken copies show the gaps that passes 3 to 5 found, but none
+    that passes 6 and 7 found.
+  - Lesson 2 is A22, ready to land once test runs support its wording. Its
+    title is wrong: each move was tried before it was applied, but not on a
+    case that breaks it.
+  - Lesson 3 is an application lapse, on watch: `illegal-is-impossible` and the
+    "Prefer the change that makes an illegal state *unrepresentable*" working
+    note already cover it. Freezing `_Build` stops only assignments to `self`.
+    A list shared on the class or in the module passes every test except the one
+    that forces overlapping parses, so the design needed both changes.
+  - Lesson 4 is another instance of #81 (plumb parks findings on claims it never
+    ran), whose last example is also a plan's claim that plumb accepted without
+    a run. It is an application lapse too: `source-sets-strictness` lists "a
+    constraint invented from nothing" as a smell, and the standard's grammar
+    does not limit depth, but design pass 11 checked that sounding only on
+    another item. Rerun at 100,000 levels, Python's generated `repr()`, `==`,
+    and `hash()` raise `RecursionError`, and versions that do not recurse work.
+  - Lesson 5 is A23, on watch. Two of its searches were marked `unknown`: design
+    pass 7 did not look at GitHub, and repository pass 5 had tested every
+    geometry type. Its failure scenario listed the four uncovered ones, so only
+    its opening sentence was wrong, and it is not an instance of this lesson.
