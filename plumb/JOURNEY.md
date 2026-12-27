@@ -1001,21 +1001,22 @@ with CxC is acceptable, and links point to the GitHub repo.
   already carries the signal at ×2 on WATCH), it reported the shape twice in one session, and the
   protocol says recurrence is what tips an application lapse off watch. The expected work was:
   reproduce the miss, then land the promotion it asks for, moving the indict-check out of the
-  Working notes and into Review mode's output contract. - **Broke, twice, and the second break is
-  the one that mattered.** *First:* the lapse barely reproduces. Fifteen blind runs on a rebuilt
-  specimen, and **14 surfaced the flaw**, most homing it to sounding **2**, the very sounding the
-  reported run used to *affirm* it. The one miss is a faithful copy of the reported shape and is
-  instructive for a reason the report could not see: it affirmed the two unimproved sites under
-  sounding **8**, not 2/DRY, so the flattering read is not bound to the sounding the report names.
-  *Second, and this is new:* **the proposed remedy is a claim, and it is runnable.** I patched
-  SKILL.md with the step the report asks for and ran that arm against control. It surfaced the
-  defect no better (ranks 1, 2, 2 against control's rank 1 in five of six), and all three runs
-  produced a *correct, well-formed* affirmation section that landed **away from the defect**:
-  `Polygon`'s O(n) scan under 8, `Point.coordinates` under 5b, purity under 4, cohesion under 3c.
-  Every entry honest, not one of them the site that mattered. Made mandatory, the check becomes a
-  section to fill, and the flattering read relocates into it instead of being caught by it. -
-  **Corrected:** DECLINED as framed, nothing in SKILL.md. Instance 1 is the application-lapse branch
-  at ×1, folded into §A11's existing PMN watch (×2 → ×3) rather than given a row of its own.
+  Working notes and into Review mode's output contract.
+- **Broke, twice, and the second break is the one that mattered.** *First:* the lapse barely
+  reproduces. Fifteen blind runs on a rebuilt specimen, and **14 surfaced the flaw**, most homing
+  it to sounding **2**, the very sounding the reported run used to *affirm* it. The one miss is a
+  faithful copy of the reported shape and is instructive for a reason the report could not see: it
+  affirmed the two unimproved sites under sounding **8**, not 2/DRY, so the flattering read is not
+  bound to the sounding the report names. *Second, and this is new:* **the proposed remedy is a
+  claim, and it is runnable.** I patched SKILL.md with the step the report asks for and ran that
+  arm against control. It surfaced the defect no better (ranks 1, 2, 2 against control's rank 1 in
+  five of six), and all three runs produced a *correct, well-formed* affirmation section that
+  landed **away from the defect**: `Polygon`'s O(n) scan under 8, `Point.coordinates` under 5b,
+  purity under 4, cohesion under 3c. Every entry honest, not one of them the site that mattered.
+  Made mandatory, the check becomes a section to fill, and the flattering read relocates into it
+  instead of being caught by it.
+- **Corrected:** DECLINED as framed, nothing in SKILL.md. Instance 1 is the application-lapse
+  branch at ×1, folded into §A11's existing PMN watch (×2 → ×3) rather than given a row of its own.
   Instance 2 is not a lapse at all: six runs, none of which stated it, two routing the parser's
   message text to code-review *by name* and all six outranking it with a structural finding at the
   same site class, so the report's own "Plumb's, arguably" resolves against it and it lands as a
@@ -1023,94 +1024,91 @@ with CxC is acceptable, and links point to the GitHub repo.
   diff with the commit body's *why* sentence present and stripped, showed the **charter trace
   decides rank, not presence** (rank 1 in five of eleven with it, ranks 2 and 3 in four of four
   without, never missed either way). That is §A7's salience watch corroborated a second time, two
-  days after `#22` filed it off a single run. - **Lesson:** a report that proposes a repair hands
-  you two claims, and the skill's own sounding 10 applies to both. The *diagnosis* ("the check did
-  not fire") is the one beat 31 taught to re-run. The *prescription* ("make it a step in the output
-  contract") is the one that reads as obviously helpful and is just as testable: patch the skill,
-  run the patched arm beside control, and read what the new step actually produces. Here it produced
-  ceremony aimed at safe sites, which is the specific failure mode of turning a caution into a
-  procedure, and no amount of reading the proposal would have shown it. Declining on evidence beats
-  declining on principle: the DRY objection (a third home for one rule, the §F `A1(f)` precedent)
-  was available from the start and would have reached the same verdict for a reason that does not
-  survive a maintainer who disagrees. - **Provenance:** the user asked for the triage and holds the
-  merge gate; the triaging session is a different session of the same model that filed `#25`, so the
-  §A14 author-gate caveat stands. Runs were blind. Three limits are the triaging session's own and
-  are recorded rather than tidied: both specimens are reconstructions (the reported repo is on no
-  disk here), specimen B inherits instance 1's live defect from the shared baseline so a louder
-  sibling sat in the frame, and round 2's grader agents died on a session limit, so round 1 was
-  graded by blind graders and round 2 by the triaging session itself.
+  days after `#22` filed it off a single run.
+- **Lesson:** a report that proposes a repair hands you two claims, and the skill's own sounding 10
+  applies to both. The *diagnosis* ("the check did not fire") is the one beat 31 taught to re-run.
+  The *prescription* ("make it a step in the output contract") is the one that reads as obviously
+  helpful and is just as testable: patch the skill, run the patched arm beside control, and read
+  what the new step actually produces. Here it produced ceremony aimed at safe sites, which is the
+  specific failure mode of turning a caution into a procedure, and no amount of reading the
+  proposal would have shown it. Declining on evidence beats declining on principle: the DRY
+  objection (a third home for one rule, the §F `A1(f)` precedent) was available from the start and
+  would have reached the same verdict for a reason that does not survive a maintainer who
+  disagrees.
+- **Provenance:** the user asked for the triage and holds the merge gate; the triaging session is a
+  different session of the same model that filed `#25`, so the §A14 author-gate caveat stands. Runs
+  were blind. Three limits are the triaging session's own and are recorded rather than tidied: both
+  specimens are reconstructions (the reported repo is on no disk here), specimen B inherits
+  instance 1's live defect from the shared baseline so a louder sibling sat in the frame, and round
+  2's grader agents died on a session limit, so round 1 was graded by blind graders and round 2 by
+  the triaging session itself.
 
 ### 33. (this session, 2026-08-20) A report about a run that worked: the protocol has no slot for "right, and worded wrong"
 
-- **Believed:** `#22` and `#25` had taught that a report's *diagnosis* is the part
-  that does not survive re-running, so `#27` looked like the third of a kind, one
-  more coverage-versus-wording call to settle with blind runs. Its own coverage
-  line even pre-answered the cheap steps. The expected work was to confirm a
-  wording gap and land the sharpened clause, since the reporter concedes the
-  finding fired and only objects that the sentence does not say what it found. -
-  **Broke, before a single run.** The report describes **no defect at all**.
-  Sounding 6 fired, ranked first, homed correctly, and drove ADR-0022 plus two
-  follow-up issues, all of it verified in the covjson repo. MISS-TRIAGE step 2
-  splits on *did not fire*; there is no branch for *fired, was right, and the
-  reporter objects to the wording anyway*, which is why the report had to invent
-  a category ("coverage, by adjacency") to file itself under. The claim is a
-  counterfactual about a **different reader**, and a counterfactual reader cannot
-  be triaged, only constructed. - **Corrected:** built that reader. Seven blind
-  runs, and for the first time in the three reports the reviewed artifact still
-  existed, so the specimen is the real commit and not a reconstruction: a
-  truncated clone with the remedy commit absent from the object database. **Seven
-  for seven** surfaced the artifact-level finding, all seven homed to 6, and
-  **zero** discharged the clause as report hygiene. Three did the hygiene half in
-  full, one of them fetching the spec and verifying all 18 anchors and every added
-  quotation verbatim, and ranked the repo question above it anyway. DECLINED as
-  framed, nothing in SKILL.md. Two things landed instead: §A14 gains the mirror of
-  its own gap at ×1, and §A7's watch is corroborated a third time and *broadened*,
-  because the cue removed here is not the charter but a claim the artifact makes
-  about itself. - **Lesson:** a report can be factually impeccable and still
-  describe no defect, and the tell is that its category does not exist. When the
-  objection is to *wording* rather than to an outcome, the run that prompted it
-  proves nothing either way, because that run had a cue the objection is not
-  about: the artifact's own closing sentence, "Every quotation is verbatim against
-  the pinned revision," which three of four runs quoted as their hook. The
-  testable move is to delete the cue and re-run, which turns "would a reader miss
-  this?" into a measurement. It also produced the honest counter-reading the
-  decline has to carry: rank fell from 1 to 3 without the cue, and that may be
-  *correct* ranking rather than lost salience, since a commit asserting a pin it
-  does not have is genuinely more load-bearing than the same silent gap. -
-  **Provenance:** the user asked for the triage and holds the merge gate. Runs
-  were blind and each had a private copy of the specimen. The grading is the
-  triaging session's own, the weaker provenance, and the no-cue arm is n=3. The
-  report is model-authored and this session is the same model, so the §A14
-  author-gate caveat stands. Seven live covjson defects fell out of the runs and
+- **Believed:** `#22` and `#25` had taught that a report's *diagnosis* is the part that does not
+  survive re-running, so `#27` looked like the third of a kind, one more coverage-versus-wording
+  call to settle with blind runs. Its own coverage line even pre-answered the cheap steps. The
+  expected work was to confirm a wording gap and land the sharpened clause, since the reporter
+  concedes the finding fired and only objects that the sentence does not say what it found.
+- **Broke, before a single run.** The report describes **no defect at all**. Sounding 6 fired,
+  ranked first, homed correctly, and drove ADR-0022 plus two follow-up issues, all of it verified
+  in the covjson repo. MISS-TRIAGE step 2 splits on *did not fire*; there is no branch for *fired,
+  was right, and the reporter objects to the wording anyway*, which is why the report had to invent
+  a category ("coverage, by adjacency") to file itself under. The claim is a counterfactual about a
+  **different reader**, and a counterfactual reader cannot be triaged, only constructed.
+- **Corrected:** built that reader. Seven blind runs, and for the first time in the three reports
+  the reviewed artifact still existed, so the specimen is the real commit and not a reconstruction:
+  a truncated clone with the remedy commit absent from the object database. **Seven for seven**
+  surfaced the artifact-level finding, all seven homed to 6, and **zero** discharged the clause as
+  report hygiene. Three did the hygiene half in full, one of them fetching the spec and verifying
+  all 18 anchors and every added quotation verbatim, and ranked the repo question above it anyway.
+  DECLINED as framed, nothing in SKILL.md. Two things landed instead: §A14 gains the mirror of its
+  own gap at ×1, and §A7's watch is corroborated a third time and *broadened*, because the cue
+  removed here is not the charter but a claim the artifact makes about itself.
+- **Lesson:** a report can be factually impeccable and still describe no defect, and the tell is
+  that its category does not exist. When the objection is to *wording* rather than to an outcome,
+  the run that prompted it proves nothing either way, because that run had a cue the objection is
+  not about: the artifact's own closing sentence, "Every quotation is verbatim against the pinned
+  revision," which three of four runs quoted as their hook. The testable move is to delete the cue
+  and re-run, which turns "would a reader miss this?" into a measurement. It also produced the
+  honest counter-reading the decline has to carry: rank fell from 1 to 3 without the cue, and that
+  may be *correct* ranking rather than lost salience, since a commit asserting a pin it does not
+  have is genuinely more load-bearing than the same silent gap.
+- **Provenance:** the user asked for the triage and holds the merge gate. Runs were blind and each
+  had a private copy of the specimen. The grading is the triaging session's own, the weaker
+  provenance, and the no-cue arm is n=3. The report is model-authored and this session is the same
+  model, so the §A14 author-gate caveat stands. Seven live covjson defects fell out of the runs and
   went to the maintainer, two of them found independently by two agents.
 
 ### 34. (this session, 2026-08-20) Three declines in a row is a fact about the method, not about the reports
 
 - **Believed:** the intake was working. Three downstream reports had arrived, each had been triaged
   by reconstructing the case and re-running blind, and each had been declined on evidence rather
-  than on principle, with limits recorded rather than tidied. That reads as diligence. - **Broke,
-  on a question I did not ask myself:** the maintainer asked why the field keeps producing reports
-  that triage cannot reproduce. Four things fall out of it, and the arithmetic is the sharp one.
-  **Zero hits in `n` runs bounds the rate at `1 - 0.05^(1/n)`**, which is 39% at n=6 and 35% at
-  n=7, so every arm run so far is consistent with a true failure rate of a third of sessions, and
-  "does not reproduce" has been carrying weight it cannot bear. `#25` measured the one real rate the
-  log owns, **1 in 15**, which is exactly the size of thing a six-run arm reliably misses. Worse,
-  the intake selects *for* rare events (people file when surprised), so a non-reproduction is the
-  expected outcome of a *true* report. And the reconstruction rebuilds the artifact while the
-  failure lived in the **session**: a long context reviewing work it had just done itself and
+  than on principle, with limits recorded rather than tidied. That reads as diligence.
+- **Broke, on a question I did not ask myself:** the maintainer asked why the field keeps producing
+  reports that triage cannot reproduce. Four things fall out of it, and the arithmetic is the sharp
+  one. **Zero hits in `n` runs bounds the rate at `1 - 0.05^(1/n)`**, which is 39% at n=6 and 35%
+  at n=7, so every arm run so far is consistent with a true failure rate of a third of sessions,
+  and "does not reproduce" has been carrying weight it cannot bear. `#25` measured the one real
+  rate the log owns, **1 in 15**, which is exactly the size of thing a six-run arm reliably misses.
+  Worse, the intake selects *for* rare events (people file when surprised), so a non-reproduction
+  is the expected outcome of a *true* report. And the reconstruction rebuilds the artifact while
+  the failure lived in the **session**: a long context reviewing work it had just done itself and
   already believed finished, which is precisely what a fresh blind agent on a clean specimen cannot
-  be. - **Corrected:** REFINEMENT.md's "Processing an incoming report" gains "Reading the runs":
-  report the bound rather than a verdict, add a self-authored arm as standard, grade rank rather
-  than mere presence (the metric the field actually experiences), split the disposition into
-  *observation* and *prescription*, and track the intake's landings-to-declines ratio, which stands
-  at **0 for 3**. - **Lesson:** the skill's own sounding 6 turned on its own runbook. "Does not
-  reproduce" is a quantitative claim, and the log had been asserting it from a run count the way a
-  docstring asserts a MUST from memory. A method that can only produce declines is not a filter, and
-  the tell was available the whole time in the ledger: every report's *facts* held and only its
-  *diagnosis* failed, which is what confabulated self-explanation over a real observation looks
-  like. - **Provenance:** entirely user-caught. Three triaging sessions of the model wrote careful
-  limits sections, and not one of them asked whether the arms could detect the thing they were
-  looking for; the maintainer asked in one sentence.
+  be.
+- **Corrected:** REFINEMENT.md's "Processing an incoming report" gains "Reading the runs": report
+  the bound rather than a verdict, add a self-authored arm as standard, grade rank rather than mere
+  presence (the metric the field actually experiences), split the disposition into *observation*
+  and *prescription*, and track the intake's landings-to-declines ratio, which stands at **0 for
+  3**.
+- **Lesson:** the skill's own sounding 6 turned on its own runbook. "Does not reproduce" is a
+  quantitative claim, and the log had been asserting it from a run count the way a docstring
+  asserts a MUST from memory. A method that can only produce declines is not a filter, and the tell
+  was available the whole time in the ledger: every report's *facts* held and only its *diagnosis*
+  failed, which is what confabulated self-explanation over a real observation looks like.
+- **Provenance:** entirely user-caught. Three triaging sessions of the model wrote careful limits
+  sections, and not one of them asked whether the arms could detect the thing they were looking
+  for; the maintainer asked in one sentence.
 
 ### 35. (this session, 2026-12-07) A rider demoted for never driving a finding was being parked under other names
 
@@ -1382,20 +1380,32 @@ with CxC is acceptable, and links point to the GitHub repo.
 ## The transferable method
 
 *The checklist for building any skill that encodes **judgment** rather than a mechanical check,
-distilled from the beats above. Finalized 2026-07-24 at beat 20; the *sustain* phase then grew from the
-feedback-loop work, beat 21 adding step 16 (open the loop) and beat 22 step 17 (close it), without
-disturbing the twenty-beat distillation. Beat 35 later widened steps 2 and 10, after a demotion slipped
-between them. The guide-mode watch-candidate (beat 19) remains open as a possible later beat.*
+distilled from the beats. Finalized 2026-07-24 at beat 20. The *sustain* phase then grew from the
+feedback-loop work, with beat 21 adding step 16 (open the loop) and beat 22 adding step 17 (close
+it). Beats 23 to 34 did not change a step, because they tested the loop rather than the build. Beat
+35 widened steps 2 and 10, after a demotion slipped between them. Beats 36 to 41 added to steps 11
+(names and templates), 12 (what counts as clean), and 17 (testing a fix, and filing what has to
+wait). The watch that beat 19 opened (A11 in TIGHTENING-SIGNALS.md) is still open, and beat 29
+widened it beyond guide mode.*
 
-Two through-lines run under every step. The first is **the spine** (stated at the top of this file):
-a judgment tool has to be built by the method it embodies, so each phase below is one of plumb's own
-soundings turned back on plumb's construction. The second is the single most-repeated datum in the
-log, and it is quieter: **a solo model reaches for the choice that is plausible from reputation** (the
-famous canon, the official upstream, the well-regarded repo, the remembered citation, the number named
-early) **and the person who knows the ground truth is the one who catches it.** Beats 5, 7, 9, 11, 12,
-13, 14 were user-caught, most of them this exact shape; the recurrence, not any single catch, is why
-the human-in-the-loop is load-bearing and why "verify or measure the thing, do not trust its
-reputation" is a step here, not a footnote.
+Two through-lines run under every step. The first is **the spine** (stated at the top of this
+file): a judgment tool has to be built by the method it embodies, so each phase below is one of
+plumb's own soundings turned back on plumb's construction. The second is the single most-repeated
+datum in the log, and it is quieter: **a solo model reaches for the choice that is plausible from
+reputation** (the famous canon, the official upstream, the well-regarded repo, the remembered
+citation, the number named early) **and the person who knows the ground truth is the one who
+catches it.** Beats 5, 7, 9, 11, 12, 13, and 14 were user-caught, most of them this exact shape.
+The recurrence, not any single catch, is why the human-in-the-loop is load-bearing and why "verify
+or measure the thing, do not trust its reputation" is a step here, not a footnote.
+
+The beats after 14 add a second kind of catch, and a second catcher. The user went on catching the
+model, in beats 19, 22, 24, 34, 35, and 37, but after beat 19 the catch usually came from using the
+tool, not from knowing the facts better: asking what to do once a report is filed (beat 22), asking
+why the field keeps sending reports that do not reproduce (beat 34), or finding that a number like
+`3f` says nothing to the person reading it (beat 37). And from beat 38 on, most catches came from
+plumb's reviews of its own fixes (beats 39 and 41) and from running the old wording first (beat
+38). So a judgment tool that can review its own changes takes over some of the checking, but it
+does not replace the person who uses it and says where it fails them.
 
 1. *Seed.* **Start from a named-provisional seed, not a spec** (beat 0). A first list drawn from one head is a
    convenience sample of one, suspect by construction. Mark it provisional in writing (every item a
@@ -1444,18 +1454,27 @@ reputation" is a step here, not a footnote.
     probe with no new Move of its own. A probe kept as a rider, with its Move but without an id, is
     folded too, because a run cites a rule by its id (beat 35).)
 11. **A canonical term is a reference, not a label; and verify every citation, do not recall it**
-    (beats 13, 14, 16). Lead with a transparent name the reader meets cold; cite the term-of-art in the
-    body where a gloss can catch it, because a loose cite is worse than none (a reader who knows the
-    term trusts the mapping). Then verify the references by *fetching* them: a document about grounding
-    claims in their source fails its own principle if its citations were pasted from memory, and
-    fetching moves real content (a park becomes a cite, a dead host becomes a book reprint), it is not
-    ceremony. Show code, not prose about code (beat 15): an examples doc needs before/after blocks, and
-    building commit-pinned links forces the same verification that catches drift.
-12. *Vindicate, then maintain.* **Saturation is a finding, and a saturated corpus proves its own worth** (beats 8, 15): built and
-    stratified until it saturated, the corpus held a concrete runnable instance of *every* probe, zero
-    invented. Read a clean pass as a positive signal that the earlier work was thorough, not a wasted
-    run, and that includes a late consistency sweep whose honest verdict is "no change" (beat 20): that
-    is a result, not a skipped step.
+    (beats 13, 14, 16, 37, 41). Lead with a transparent name the reader meets cold; cite the
+    term-of-art in the body where a gloss can catch it, because a loose cite is worse than none (a
+    reader who knows the term trusts the mapping). A number is no better, because it tells the
+    reader nothing and changes its meaning when the list is reordered, so give each rule a name
+    that states it (beat 37). Then verify the references by *fetching* them: a document about
+    grounding claims in their source fails its own principle if its citations were pasted from
+    memory, and fetching moves real content (a park becomes a cite, a dead host becomes a book
+    reprint), it is not ceremony. Show code, not prose about code (beat 15): an examples doc needs
+    before/after blocks, and building commit-pinned links forces the same verification that catches
+    drift. An example inside the skill's own prompt needs more care, because a run copies both how
+    it looks and what it says, so show a report's layout as a template with empty slots (beats 37,
+    41).
+12. *Vindicate, then maintain.* **Saturation is a finding, and a saturated corpus proves its own
+    worth** (beats 8, 15, 36): built and stratified until it saturated, the corpus held a concrete
+    runnable instance of *every* probe, zero invented. Read a clean pass as a positive signal that
+    the earlier work was thorough, not a wasted run, and that includes a late consistency sweep
+    whose honest verdict is "no change" (beat 20): that is a result, not a skipped step. Decide
+    what counts as clean before the first pass, because a reviewer can always find something: a
+    pass is clean when none of its fixes corrects a claim that the result depends on (beat 36).
+    That tells you when you are done, not that you will get there, so the person who owns the
+    result can also stop with findings open, and says so.
 13. **A miss is a distinct, high-value signal channel** (beat 17). A false negative (a real flaw no
     probe caught) is orthogonal to fire-frequency, so it bypasses corpus bias entirely: a clean corpus
     that can never surface a gap by *firing* can still surface one by *missing*. Triage it before
@@ -1484,13 +1503,19 @@ reputation" is a step here, not a footnote.
     phoning home. And note the boundary this exposes: single-sourcing (step 11's "reference, don't restate")
     stops at the *ship line*, a shipped artifact must be self-contained, so the shipped side re-states the
     minimum or splits the content by altitude.
-17. **Opening the loop is half of it; closing it is the other half** (beat 22). An intake with no
-    consumption path is a suggestion box no one empties. Describe how a report becomes a refinement:
-    triage it by the skill's *own* method (a report is a claim, so verify the miss by reconstructing and
-    running the case, do not trust the report), then land it or decline it, and either way tell the
-    reporter what changed, because people report again only if the first report visibly mattered. Keep the
-    human who holds ground truth on the merge gate: "the tool missed X" is a reputation-plausible claim
-    like any other.
+17. **Opening the loop is half of it; closing it is the other half** (beats 22, 38, 39, 40). An
+    intake with no consumption path is a suggestion box no one empties. Describe how a report
+    becomes a refinement: triage it by the skill's *own* method (a report is a claim, so verify the
+    miss by reconstructing and running the case, do not trust the report), then land it or decline
+    it, and either way tell the reporter what changed, because people report again only if the
+    first report visibly mattered. Before you test a fix, run the case on the old wording, and
+    write down beforehand how often it has to fail, because a case that the old wording already
+    passes cannot show that the new wording helped (beat 38). Then try the fix on cases that did
+    not define the problem, because the ones that did are the first it learns to pass (beat 39). A
+    finding that has to wait is not dealt with until its issue has a number, so when it turns up
+    again, check that the issue exists before you call it a repeat (beat 40). Keep the human who
+    holds ground truth on the merge gate: "the tool missed X" is a reputation-plausible claim like
+    any other.
 
 **The single rule beneath all of them:** everything a reader will read, and every claim you make about
 your own corpus, label, source, or frame, is a *claim to be run*, not a fact to reason from. Apply the
