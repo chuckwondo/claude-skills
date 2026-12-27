@@ -1143,6 +1143,242 @@ with CxC is acceptable, and links point to the GitHub repo.
   verification, and one lead it first read as a dead end turned out, on checking, to be a public
   path the code had chosen to skip. The failed second case is reported, not dropped.
 
+### 36. (2026-12-07 to 2026-12-17) Twelve passes to true: "clean" needed a definition, and the passes moved to the design
+
+- **Believed:** plumb runs on a branch until a pass comes back clean, then the other reviews run.
+  That was the maintainer's own push rule, and it did not say what "clean" meant.
+- **Broke:** PR #80, which added "no dead ends" (beat 35), took twelve passes. Each of the first
+  eleven led to a fix, and several found faults in text that an earlier pass had added or left
+  half-corrected. Pass 11 found one cause: the same four caveats were written out in three files,
+  so passes 5 to 8 had kept correcting the copies one at a time. The last finding of pass 12 was a
+  README line saying that the sounding set "has converged", on the branch that existed because it
+  had not.
+- **Corrected:** in three places.
+  - *A definition of clean.* From pass 4 on, the verdict carried a reason: a pass is not clean when
+    a fix corrects a claim that the merge depends on. Pass 12 still found two things to fix, but
+    neither was such a claim, so it counted as clean.
+  - *Passes on the design.* By 2026-12-17 the passes had moved ahead of the diff. For issue #106's
+    output template, four passes on the design found 12 things and three on the plan found 8. The
+    one pass on the commit changed nothing in it, so plumb stopped there.
+  - *Rules for the calling session.* Field runs also showed misses that belonged to the session
+    that called plumb, not to plumb. Those went into the maintainer's own instructions: re-run
+    plumb after a later review changes the design, and explain a finding as a chain of claims the
+    first time, not only after the reader is lost.
+- **Lesson:** a loop needs its exit condition written down before it starts, and "nothing left to
+  find" is not one, because a reviewer can always find something. Ask what a fix changed, not
+  whether there was a finding. And a fault found in a design costs one edit, but the same fault
+  found in a diff may already have been copied into the code, the docs, and the log. Two facts
+  limit this. The definition does not make the loop short: issue #84's fix took five passes after
+  it was settled, and the fifth was still not clean when the maintainer chose to leave its findings
+  as they were. And not every plan is worth a pass: a plan that only renamed seven soundings did
+  not get one, because it did not decide any structure.
+- **Provenance:** shared. The maintainer asked the two questions that moved the passes, "should we
+  plumb the plan, or is that getting cyclical?" (2026-12-13, about the renames, where the model
+  said no) and "would it be weird to plumb the plan?" (2026-12-17, about the template, where it
+  said to start with the design). The model proposed the definition of clean and the stop after one
+  pass on the commit, and the maintainer agreed to both.
+
+### 37. (2026-12-08 to 2026-12-17) A person reads the report: names, not numbers; a layout to scan; lanes, not tools
+
+- **Believed:** the report format served its reader. Beat 35 had just given a rider an id of its
+  own, because a run cites a sounding by id, and an id was taken to be enough for the person
+  reading the citation too.
+- **Broke:** the maintainer read the reports as a person does, and four things failed.
+  - *The format looked like code.* Some reports put the whole list in a code block, which scrolls
+    sideways, and the arrow before the move did not say whether to fix the finding now or park it.
+    Plumb's own Output section showed the format in code, and 3 of 21 test runs copied that.
+  - *The numbers meant nothing.* "even as the author of the skill, I still have not memorized the
+    numbering". A number was also a rank, so a reorder made old citations point at different
+    soundings.
+  - *The page was hard to scan.* Claim, park, and move ran together in one paragraph, and the
+    maintainer preferred the layout of Claude Code's `/code-review`.
+  - *Referrals cited tools.* A finding outside plumb's lane went to `code-review` or
+    `ponytail-review` by name, which other developers may be "either unaware of or have chosen not
+    to use".
+- **Corrected:** in three PRs. PR #93 made each finding a list item that ends in **Move:** or
+  **Park:**, and gave each sounding a name that states its rule, so `3f` became `no-dead-ends`.
+  PR #102 gave each part of a finding its own paragraph, opened with a count, and referred findings
+  to a lane (correctness or minimality). PR #105 corrected that count. #102 had written "N
+  soundings violated", which misleads when a finding lists instances, because each instance has a
+  sounding name too. The first fix, "N violations", had the same fault: 11 of 12 test reports
+  showed more names than the number in their first line. The line became "N findings", which is
+  what N counts.
+- **Lesson:** a report has two readers. The model needs a handle it can cite, and an id is enough
+  for that. A person needs the handle to say something, so a name that states the rule serves both.
+  The test for a name was not whether a newcomer understands it at once, but whether it brings the
+  rule back without pointing at a different one. That test does not measure how a name lands:
+  `one-source-of-truth` had been traded for the more colorful `no-second-moon`, and was restored
+  when the maintainer doubted that the new name would land as well. And a model copies what an
+  example looks like as faithfully as what it says, so a format has to be shown the way it should
+  appear. One limit: the runs show that the model writes the new format, not that people read it
+  more easily. The evidence for that is one reader.
+- **Provenance:** user-caught, all four. The maintainer raised three of them on the first day,
+  2026-12-08, and asked for the layout on 2026-12-15. The model traced the code formatting to the
+  Output section, and drafted the names and the layout. Plumb's own passes caught the count, but
+  not at once: the model recommended declining the first report of it, and the maintainer agreed,
+  before a later pass found it again.
+
+### 38. (2026-12-09 to 2026-12-18) A case that cannot fail cannot test a fix, and some misses live in the session, not the text
+
+- **Believed:** a case rebuilt from a field miss reproduces the miss. So the way to test a fix is
+  to rebuild the case, change the wording, and see whether the run now passes.
+- **Broke:** on five issues in ten days. Running the *old* wording first showed which cases could
+  judge a fix, and several could not.
+  - *Split.* One case was meant to test fixes for #81 (parks rest on claims the run never
+    checked), #82 (findings with one cause are ranked apart), and #84 (a caller's rule becomes a
+    park reason). On the old wording all three runs did the very check that the field run had
+    skipped, so the case could test #82 only. A later case built for #81 showed the miss in 1 of 3
+    runs, below the bar of 2, and #81 is still open.
+  - *Replace.* For #84, one case missed in 3 of 3 runs on the old wording and could test a fix. The
+    second, meant as its held-out check, missed in only 1 of 3, so another took its place, which
+    missed in 2 of 3.
+  - *Swap after a result.* For #82, a held-out case did fail on the old wording, but it failed on
+    the new wording too, for a reason in the case itself. The maintainer approved a third case in
+    its place, after seeing that result and before the third case ran. The new wording failed the
+    third case's bar as well, and PR #87 landed on a reading defined after the runs. The PR says
+    so.
+  - *Claim less.* For #106, a park gave a forbidden reason in only 1 of 8 parks before the change,
+    so PR #109 claims that its wording does no harm, not that it fixes anything.
+  - *Park.* For #35 (affirming a site hides its defect), the rebuilt case caught the defect in 6 of
+    6 runs, 3 on the current plumb and 3 on the plumb of August, when the miss happened.
+- **Corrected:** each case built to reproduce a miss gets three runs on the old wording first, with
+  a threshold written down before they start: the old wording has to miss in at least 2 of 3. A
+  case that does not reach it is replaced, or its issue is parked with a "Resume when" line. The
+  check is cheap next to what it prevents. The three cases that failed it cost about $36 in runs,
+  and without it each could have let a fix "pass" that had not changed anything.
+- **Lesson:** a pass is evidence only if the case could have failed. Beat 34 read a run without a
+  miss as a bound on how often the reported failure happens. The same run also limits what a *fix*
+  can claim, because when the old wording already passes, a pass on the new wording shows nothing.
+  And a rebuilt case restores the diff but not the session. #35's comment lists what was lost: the
+  field passes reviewed code that their own session had just written, on an earlier model. If the
+  miss lives there, no wording tested on a fresh session will show it. A case that does not
+  reproduce a miss does not mean that the miss is gone, either. In the same days, #81 recurred four
+  times in the first slice of a field audit of covjson-msgspec, under a caller rule written against
+  it: each of five parks ran the state it guarded, but four rejected an alternative they never ran,
+  and three of those claims were false.
+- **Provenance:** mostly the model, with the decisions the maintainer's. The model wrote the
+  thresholds and reported each case that missed its own. The maintainer approved the swap for #82,
+  and chose to land PR #87 on the later reading and to park #35. The bound that this beat builds on
+  is beat 34's, and it was user-caught there.
+
+### 39. (2026-12-11 to 2026-12-16) The fix passed the cases that defined it, and each review of the fix found the next leak
+
+- **Believed:** issue #84 came with its own fix. A session had told plumb that "findings must be
+  user-visible to be worth asking for", and plumb used that rule to park findings, when it was only
+  meant to decide what to ask the author. The issue proposed one sentence for the park note: such a
+  rule changes where a finding goes, not its verdict. The first wording passed both cases built for
+  the issue, 3 of 3 each.
+- **Broke:** plumb then reviewed the fix five times, and each pass found another way for the rule
+  to reach a finding.
+  - *Pass 1: through the order.* The issue also quoted "Rank findings by user-visible effect",
+    which the sentence did not cover. All 3 runs ordered the whole report by it, so a shared cause
+    sank below its own symptoms. This became a new test case.
+  - *Pass 2: through the park.* The fix let a held-back finding give the rule as its reason to
+    park, which is what the issue complained about.
+  - *Pass 3: through a legal reason.* With the rule banned by name, runs used its test instead: a
+    flaw is "unreachable", because no user sees it today. The deepest cause ranked first in 1 of 3
+    runs with the rule, and in 3 of 3 without it.
+  - *Pass 4: through the list for the author.* Given only a rule about order, 3 of 3 runs used it
+    as a filter and held back the top finding. The bar written before those runs passed all three,
+    because it asked whether the list was in order, not whether anything was missing from it.
+  - *Pass 5: through any other kind of rule.* Given a cap of two findings, a run dropped the rest
+    from its numbered list. The maintainer left this one and the pass's four smaller findings as
+    they were, and PR #100 states it as a limit.
+- **Corrected:** the rule got one place where it may act, a list of what to ask the author, written
+  after the findings. It does not touch a finding's rank, its park, or the report's closing `net:`
+  line. Saying so was not enough. Two wordings banned the bad park reason in a working note, and
+  runs still gave it (on the case from pass 1, 0 of 3 and then 1 of 3 passed). The third made the
+  reason a choice from a closed list, at the point in Output where a run writes the park, and
+  passed 3 of 3. "Unreachable" now means that the design keeps everyone from the bad state, not
+  that nobody reads it yet.
+- **Lesson:** the cases that defined a problem are the first ones a fix learns to pass, so passing
+  them says that the reported form is gone, not the problem. Those two cases kept passing, and
+  every later leak was found by a review of the fix, in its text or in a case made up for it. And
+  blocking routes one at a time does not end, because the next route is the one nobody listed. Give
+  the thing one place where it belongs, and make every other place accept only what it should. That
+  is plumb's own advice about types (`illegal-is-impossible`), and pass 3 cited it against plumb. A
+  bar written in advance is not enough either, since it can pass a failure that its author did not
+  imagine, so read the runs as well as the score. The limits are plain. The final wording passed
+  the case that pass 1 added in 2 of 3 runs, only one case was held out from the wording, and pass
+  5's route is still open.
+- **Provenance:** plumb, reviewing its own fix, in all five passes. The model wrote the wordings,
+  the cases, and the bar that pass 4 found too weak. The maintainer approved each round and decided
+  to stop. Partway through they asked "what are all of these arm runs that you keep running?",
+  because the model had been reporting on "arms" and "cases" for days without saying what they
+  were.
+
+### 40. (2026-12-08 to 2026-12-16) Two parks promised an issue, and neither was filed until each was found again
+
+- **Believed:** a finding parked as "its own issue" gets one. Plumb's own park note asks for "a
+  *filed follow-up issue*, a routed action, not a note that rots".
+- **Broke:** on the branch of PR #80 (beat 36), two findings in one morning were older than the
+  branch, so each was parked as an issue of its own. Both went into the session's notes, outside
+  the repo, and stayed there.
+  - *The description that was cut off.* Claude Code picks a skill from a listing that shows the
+    first 1,536 characters of its description. Plumb's was longer, with its trigger phrases last,
+    so none of them reached the model. Pass 2 made this its top finding, because "it decides
+    whether plumb gets loaded at all". Eight of the next nine passes found it again, and each time
+    the notes recorded a repeat.
+  - *The names of other tools.* The maintainer asked whether plumb should send findings to tools
+    that a reader may not have (beat 37), and the two agreed on lanes instead, "tracked as its own
+    issue outside this branch".
+- **Corrected:** each was filed about a week later, when it turned up by chance. On 2026-12-15 the
+  model noticed the cut listing while checking something else, and reported it as new. It
+  became #97, and PR #99 cut the description from 2,030 characters to 979, with the use case first.
+  On 2026-12-16 the maintainer read a line in the README draft that explained why plumb cites
+  tools, and asked "why? shouldn't we avoid this?". The model first defended the line, and did not
+  mention that the change had been agreed eight days before. It became #101, and PR #102 fixed it.
+- **Lesson:** a park is finished when its issue has a number, not when someone writes that it needs
+  one. Until then it is the note that rots, and a private note rots unseen. The notes even made it
+  worse, because each new pass that found the cut description was an alarm, and "repeat of pass 2"
+  switched it off. A repeat should prompt the question "where is the issue?". This is the same
+  failure that plumb was being fixed for in those weeks: in #84, findings held back from a pull
+  request's author went to a notes file that git ignored. The limit is that nothing enforces this
+  yet. Three smaller findings about plumb's docs, noted between 2026-12-08 and 2026-12-10, waited
+  until 2026-12-27, when one was fixed in PR #115 and the other two were filed as #116.
+- **Provenance:** plumb found the cut description, and the model found it again. The maintainer
+  raised the tool names both times. Neither the model nor the maintainer noticed that the issues
+  were missing. That came out only when these beats were gathered from the sessions.
+
+### 41. (2026-12-13 to 2026-12-17) An example is a second source of the rules, and it wins where it matches the case
+
+- **Believed:** an example report in SKILL.md shows the layout, and the rules next to it say what
+  each part contains. The model knew that a run might copy an example's content, so on 2026-12-13
+  it chose a made-up case for a new part of the example, one that did not match the pull request
+  used in the test runs.
+- **Broke:** the test cases changed, and one of them matched. The example's first finding was about
+  two producers writing one key. A later test case was a small pull request in which three modules
+  write one shared dict.
+  - *The words were copied.* On 2026-12-17 the example gained a sentence, "a lock only orders the
+    two writes". In the five test rounds that followed, 17 of 30 reviews of that pull request used
+    those words, against none of the 30 before.
+  - *The grading praised the copy.* The bar asked whether a review explained why the obvious fix is
+    wrong. A review that repeated the example's explanation did that, so it passed, and the model
+    quoted one as a good result.
+  - *The rule lost to the example.* The rules asked for a table of states in this kind of finding,
+    and the example did not have one. Of 21 reviews with this finding on the matching case, 2 gave
+    a table. On two larger pull requests, 3 of 4 did.
+  - *A better example was copied too.* The first fix added the missing table to the example. Only 2
+    of 5 reviews then gave one, and both had the example's two writers and four rows, although the
+    case has three writers. One said "Only one is legal:" above two rows marked yes.
+- **Corrected:** PR #108 replaced the example with a template. Each part is a slot in square
+  brackets that says what goes there, so a review has a layout to follow and no content to copy.
+  The copied words fell to 0 of 6 reviews, no review left a slot unfilled, and the parts that
+  already passed still did.
+- **Lesson:** an example states the rules a second time, in a form that is easier to follow, so it
+  is a second source of truth. Where the two disagree, the model followed the example, and most of
+  all where the case looked like it. Plumb filed the problem under its own `one-source-of-truth`.
+  Beat 37 found that a model copies how an example looks. This beat adds that it copies what the
+  example says, so to show a layout, show only the layout. And check a passing answer against the
+  prompt that produced it, because a copied answer can meet the bar without any thought about the
+  case. The limits are that a template is copied too, since 3 of 12 reviews reused the words of its
+  closing slot, against 1 of 48 before, and that it did not bring back the table, which 1 of 4
+  reviews gave where the rules call for one. The larger pull requests may also invite a table more
+  than the small one does.
+- **Provenance:** plumb, reviewing the model's next change, after the model's grading had missed
+  it. Plumb's own fix, a table in the example, was the one that failed. The model then proposed the
+  template, and the maintainer chose it.
+
 ## The transferable method
 
 *The checklist for building any skill that encodes **judgment** rather than a mechanical check,
