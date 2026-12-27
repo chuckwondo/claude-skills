@@ -3663,3 +3663,204 @@ contributor's diff). Those two are the only existing non-`self` data.*
   gate. A20 gains three reads made under a caller rule against them. The
   sounding 6 Move and the seam-adapter run target for sounding 10 are first
   instances. All go to the maintainer.
+
+- **2026-12-27: true-wkt from design to release candidate, 22 runs. The
+  reviews ended at "Plumb is true", and the walks show five ways they got
+  there slowly or went wrong.** true-wkt is a strict parser for WKT, the text
+  format for geometries, e.g., `POINT(1 2)`. Between 2026-12-20 and 2026-12-26,
+  review mode ran on its design document 13 times, on its implementation plan
+  once, and on the whole repository eight times, each in its own session.
+  Repository pass 1's session had first done other work on the repository.
+  Rendered from a field note (`git show 553b4e9:plumb/field-note-true-wkt.md`),
+  with each fire, count, and quote checked against the transcripts.
+  `Corpus: self-plumbed · clean · python · library · greenfield`
+  Skill version: c48d11e for the design passes and 9eaf88a for the rest,
+  matched by the full skill text in each transcript.
+  Unhomed: none as a finding. Lessons 1, 2, and 5 are about how a review runs,
+  not about a shape in the code, so no sounding owns them.
+
+  **Fired.** Numbered findings only, headline first. Sessions are the first
+  eight characters of true-wkt's transcript ids.
+
+  | Pass | Session | Fired |
+  | --- | --- | --- |
+  | Design 1 | e9b17f65 | `nothing-lost-in-translation`, `measure-twice-cut-once`, `one-source-of-truth` |
+  | Design 2 | 7d37607f | `illegal-is-impossible`, `one-source-of-truth`, `measure-twice-cut-once`, `nothing-lost-in-translation` |
+  | Design 3 | b01ad5f6 | `break-it-till-you-make-it`, `one-source-of-truth`, `measure-twice-cut-once`, `nothing-lost-in-translation` |
+  | Design 4 | 2d820701 | `source-sets-strictness`, `illegal-is-impossible`, `source-sets-strictness` |
+  | Design 5 | 21e2c865 | `break-it-till-you-make-it`, `measure-twice-cut-once` |
+  | Design 6 | d291c3a8 | `one-source-of-truth`, `break-it-till-you-make-it`, `one-source-of-truth` |
+  | Design 7 | 97b41650 | `illegal-is-impossible`, `break-it-till-you-make-it`, `one-source-of-truth` |
+  | Design 8 | af685a1f | `illegal-is-impossible`, `break-it-till-you-make-it` |
+  | Design 9 | 96721336 | `source-sets-strictness`, `right-check-right-place`, `nothing-lost-in-translation` |
+  | Design 10 | cc62cffc | `outcomes-are-values`, `outcomes-are-values`, `a-lid-for-every-pot` |
+  | Design 11 | eee5fbe1 | `say-what-you-mean`, `measure-twice-cut-once` |
+  | Design 12 | b1ec430c | `nothing-lost-in-translation`, `outcomes-are-values` |
+  | Design 13 | 7534c2ca | `outcomes-are-values`, `one-source-of-truth` |
+  | Plan | b0eb0776 | `outcomes-are-values`, `one-source-of-truth`, `one-source-of-truth`, `break-it-till-you-make-it` |
+  | Repo 1, ad95c13 | 7d472b90 | `source-sets-strictness` (park), `outcomes-are-values` (park), `dont-hoodwink-the-checker`, `break-it-till-you-make-it`, `right-check-right-place`, `measure-twice-cut-once`, `illegal-is-impossible`, `say-what-you-mean` |
+  | Repo 2, 799f190 | fe62ff07 | `source-sets-strictness` (park), `break-it-till-you-make-it`, `one-source-of-truth` |
+  | Repo 3, f622e8e | 011170a8 | `break-it-till-you-make-it`, `outcomes-are-values` (park), `nothing-lost-in-translation` |
+  | Repo 4, 17f0d0b | c157ab89 | `break-it-till-you-make-it`, `source-sets-strictness` |
+  | Repo 5, 19c59db | 2ff0437b | `one-source-of-truth`, `break-it-till-you-make-it` three times |
+  | Repo 6, 4fb5ea7 | 761d6f94 | `source-sets-strictness`, `break-it-till-you-make-it` |
+  | Repo 7, 632716d | 4c4a4986 | `source-sets-strictness`, `break-it-till-you-make-it`, `source-sets-strictness` |
+  | Repo 8, 83815c9 | 135f6c5a | nothing ("Plumb is true") |
+
+  `break-it-till-you-make-it` fired in seven of the eight repository passes,
+  more than any other sounding. After pass 8, ponytail-review and code-review
+  ran on the whole repository, and neither changed the design.
+
+  **Lesson 1: weak tests were found a slice at a time.** Repository passes 3
+  to 7 each reported tests that miss bugs, and each move fixed the slice that
+  pass had looked at. Each pass broke the parser on purpose and counted the
+  broken copies that the tests did not catch:
+
+  | Pass | Broken copies that passed | Example that no test caught |
+  | --- | --- | --- |
+  | 3 | 19 of 24 | `POLYGON((0 0, 9 0, 9 9, 0 0), (1 1, 2 1, 2 2, 1 1))` loses its hole |
+  | 4 | 24 of 40 | `GEOMETRYCOLLECTION Z (POINT M (1 2 3))` is accepted |
+  | 5 | 20 of the grammar, 16 of them in list rules | `LINESTRING(0 0, 1 1,)` is accepted |
+  | 6 | 8 of 10 | `POINT(-75.5 40)` becomes `(75.5, 40.0)` |
+  | 7 | 5 reported | a caller's own ordinate parser is ignored |
+  | 8 | 24 of 254 (generated) | `Dim.XYZM.value` is `"ZMX"` |
+
+  Downstream, a caller who trusts the `Z` of pass 4's collection reads a
+  measure as a height, and the planned `EMPTY` and `TRIANGLE` work edits these
+  same rules. Pass 8 generated its broken copies instead of picking them by
+  hand, and only the `Dim.XYZM` one broke a documented promise. Pass 5 had
+  already sent that gap to the correctness lane, and it stayed open until the
+  code-review walk. True shape: on pass 3, nobody had compared the tests with
+  everything that the docs promise. Plumb caught every slice. The model saw
+  the pattern only afterward, when the maintainer asked for lessons.
+  *Candidate (coverage gap, `break-it-till-you-make-it`):* on the first review
+  of a test suite, list what the docs promise and generate broken copies for
+  all of it, where the Move now breaks "the check itself" one case at a time.
+
+  **Lesson 2: plumb did not test its own moves.**
+  - *The release check.* Repository pass 1 feared that a tag "pushed from an
+    unmerged commit builds normally", and its move checked only that the commit
+    was on `main`. It listed that move among those it had not tried. Pass 6
+    found that a commit can be on `main` before CI finishes on it, and asked
+    for a successful `Required checks` on the commit. It kept pass 1's check
+    to exclude a pull request's own commit, which can also pass
+    `Required checks`. Pass 7 found that a merge commit puts that commit on
+    `main` too, although CI tested it only as merged with `main`. In a private
+    repo, a merged pull request's last commit is on `main`, passes pass 6's
+    check, and differs from the merge in 3 files. Pass 7's move asked for a
+    `ci.yml` run with `event=push&branch=main`, and ponytail-review then cut
+    pass 1's check. In pass 7's words about pass 6's evidence, "only its merge
+    commit's timing was examined, not whether its last commit would also pass".
+  - *The tests for refused text.* Pass 3 found that tests checked a geometry's
+    type but not its contents. The tests written for pass 4's finding then
+    checked a fault's type but not its contents. The maintainer caught it:
+    "this is the same shape as the test we just fixed". Six older tests had
+    the same gap, and neither pass had reported them.
+  - *The hashable parser.* Pass 1's move told a docstring to say that a parser
+    must be hashable, "e.g., a function or a frozen dataclass". A frozen
+    dataclass with a `dict` field gives `TypeError: unhashable type: 'dict'`
+    from `parse()`, and mypy, basedpyright, pyrefly, and ty all accept it.
+    Code-review caught it at b37e813.
+
+  *Candidate (wording gap, `break-it-till-you-make-it`):* run the finding's own
+  failure scenario against the move, then look for a legal input that breaks
+  the move. The tests for refused text also suggest that a finding about one
+  test should search for the same gap in the others.
+
+  **Lesson 3: it improved a test instead of preventing the bug.** The plan pass
+  planted a bug: `_Build.coord` collects its values in `self.vals`, which every
+  thread shares, so two threads would mix their coordinates, and each caller
+  would get a plausible but wrong geometry. The plan's threads test missed it
+  in 50 of 60 runs on Python 3.11. Plumb's move shortened Python's thread
+  switch interval, which caught it in 60 of 60. True shape: two changes, both
+  from the maintainer's questions. "is there any way we can simply prevent
+  mutation via a frozen data structure of some sort?" made `_Build` a frozen
+  dataclass, so assigning to `self` raises in every method, whether or not a
+  test reaches it. A doubt that any interval is short enough led to a test that
+  forces a second parse at each function call and return of the first, which
+  replaced the threads test and does not depend on timing.
+  *Candidate (application lapse):* `illegal-is-impossible` covers this, but the
+  report neither fired it nor listed it as checked. When
+  `break-it-till-you-make-it` plants a bug to test a test, first ask whether
+  the type can rule out that bug.
+
+  **Lesson 4: it tuned a limit without questioning it.** The design said that
+  the first release "chooses a low limit" on nested collections, because
+  Python's `repr()`, `==`, and `hash()` recurse. Design pass 11 got a
+  `RecursionError` from `copy.deepcopy()` on a geometry nested 100 deep, from
+  more than 288 frames down the stack. Its move led to a limit of 50, the depth
+  that survives from 500 frames down, and it said that the 500 "is my choice,
+  not a measured need". In the walk, a FastAPI handler ran at most 36 frames
+  deep. True shape: no limit. The maintainer asked why `deepcopy()` matters for
+  immutable values, then whether the other three could avoid recursion. They
+  can, and a prototype worked on 100,000 levels. A limit of 50 would refuse
+  valid WKT that GEOS accepts, and the standard's grammar allows any depth.
+  *Candidate (wording gap):* before tuning a limit, test the reason that it
+  exists. Related to #81 (plumb parks findings on claims it never ran), but
+  here the untested claim was in the design, and plumb built a move on it.
+
+  **Lesson 5: "nothing does X" after a partial search.** The model corrected
+  all three claims while walking the findings:
+
+  | Pass | Claim | What was searched | What was true |
+  | --- | --- | --- | --- |
+  | Design 4 | Nothing else records the survey of existing parsers | titiler-covjson's branches, as the report said | Its issues record the Shapely half |
+  | Design 7 | Nothing files the `MULTIPOINT(EMPTY)` defect in titiler-covjson | `unknown` | titiler-covjson #120 (Report per-point multipoint errors by position) did |
+  | Repo 5 | Only `POINT` is tested without its opening parenthesis | `unknown` | Other cases also covered `MULTIPOINT` and `MULTIPOLYGON` |
+
+  The second claim could have led to a duplicate issue in another repository.
+  The first and third findings held in a narrower form.
+  *Candidate (coverage gap):* a claim that something does not exist should say
+  where the review looked, and for a defect that includes the issue tracker.
+  Design pass 4 did say where it looked and was still wrong, so the search is
+  the stronger half of this candidate.
+
+  **What worked.**
+  - Repository pass 2 (`break-it-till-you-make-it`) left `*.lark` out of the
+    wheel. All 98 tests passed and `uv build` succeeded, but importing
+    `true_wkt.parse` from the wheel raised `FileNotFoundError`. CI tested only
+    an editable install, and now tests the wheel too.
+  - The same pass (`source-sets-strictness`) compared 20,000 generated texts
+    with a transcription of the standard's grammar. That found an undocumented
+    extension, `GEOMETRYCOLLECTION(POINT Z (1 2 3))`, missing from the list of
+    known ones.
+  - Repository pass 5 (`one-source-of-truth`) found `x ("," x)*` written six
+    times in the grammar, so a test of one list said nothing about the others.
+    One lark template replaced all six, with the same result on 612,831 random
+    texts, and the existing tests then caught the 16 broken list rules.
+    Adding tests would have left the six copies.
+
+  **Not a plumb miss.** The model argued for removing the public
+  `parse_ordinate` parameter, because it could be added back later. The
+  maintainer rejected that by citing `no-dead-ends`, so the sounding was right
+  and the model had not applied it.
+
+  **Provenance and triage.** HELD: the model ran every review, wrote nearly all
+  of the code, tests, and documents under review, and wrote the field note and
+  this entry. The maintainer's questions produced the true shapes of lessons 3
+  and 4 and caught the refused-text tests in lesson 2. The runs drove mostly
+  the work. Each candidate's tag is the field note's guess. The triage protocol
+  then ran on each lesson, rerunning its cases, and the maintainer approved
+  each outcome:
+  - Lesson 1 is A21, on watch, as a wording gap rather than a coverage gap.
+    Generated broken copies show the gaps that passes 3 to 5 found, but none
+    that passes 6 and 7 found.
+  - Lesson 2 is A22, ready to land once test runs support its wording. Its
+    title is wrong: each move was tried before it was applied, but not on a
+    case that breaks it.
+  - Lesson 3 is an application lapse, on watch: `illegal-is-impossible` and the
+    "Prefer the change that makes an illegal state *unrepresentable*" working
+    note already cover it. Freezing `_Build` stops only assignments to `self`.
+    A list shared on the class or in the module passes every test except the one
+    that forces overlapping parses, so the design needed both changes.
+  - Lesson 4 is another instance of #81 (plumb parks findings on claims it never
+    ran), whose last example is also a plan's claim that plumb accepted without
+    a run. It is an application lapse too: `source-sets-strictness` lists "a
+    constraint invented from nothing" as a smell, and the standard's grammar
+    does not limit depth, but design pass 11 checked that sounding only on
+    another item. Rerun at 100,000 levels, Python's generated `repr()`, `==`,
+    and `hash()` raise `RecursionError`, and versions that do not recurse work.
+  - Lesson 5 is A23, on watch. Two of its searches were marked `unknown`: design
+    pass 7 did not look at GitHub, and repository pass 5 had tested every
+    geometry type. Its failure scenario listed the four uncovered ones, so only
+    its opening sentence was wrong, and it is not an instance of this lesson.

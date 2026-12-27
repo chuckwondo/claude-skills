@@ -575,6 +575,44 @@ door" verdict that hid a 1a/2 flaw.
 - **Proposed target, held until a second inverted read:** 9's Smell, adding "an addition read as a
   two-way door because it breaks no caller: once released, a public name is one-way to remove".
 
+### A21. Weak tests are found one slice per pass, because no pass lists what the tests should defend *(×1, inside plumb; WATCH)*
+In true-wkt (DOGFOOD-LOG 2026-12-27), repository passes 3 to 7 each broke the parser by hand, found
+broken copies that the tests missed, and fixed only that slice. `break-it-till-you-make-it` fired every
+time, but its "*check itself*" run target does not say how much of a test suite to cover. Generating the
+broken copies is not enough: pass 8's generator, run on the commit that pass 6 reviewed, leaves the same
+24 survivors as on pass 8's, and shows none of the gaps that passes 6 and 7 found by hand. ADR-0005 had
+promised two of those behaviors (**Faithful result**, **No dead end**) since before pass 3.
+Pass 3 also missed instances of its own finding: it reported tests that check only a geometry's type,
+while at least six tests at that commit checked only a fault's type.
+- **Proposed target, held until a second instance:** `break-it-till-you-make-it`'s "*check itself*"
+  clause, adding "for a test suite, list the behaviors that the docs promise and break each one, because
+  one weak test is a cue to check the rest". Whether test validity is plumb's lane or the correctness
+  lane's is open (DOGFOOD-LOG's false-guard entry says the latter).
+
+### A22. A move is tried on the case it fixes, not on a case that breaks it *(×2, inside plumb; READY, needs test runs)*
+In true-wkt (DOGFOOD-LOG 2026-12-27), three moves were run before they were applied, passed, and still
+had a hole. A release check that the tagged commit is on `main` let through a commit whose CI had not
+finished. Its replacement, a passing `Required checks` on that commit, let through a pull request's last
+commit, which CI had tested only as merged with `main`. A docstring that called a frozen dataclass
+hashable left out one with a `dict` field. Two later plumb passes and a code-review caught them. The
+2026-07-09 entry had asked for the same rule after another project's first pass kept a wrong shape to
+avoid a crash, without trying the alternative: "hunt the breaking edge (16) on *your own fix*".
+- **Proposed target:** `break-it-till-you-make-it`'s run targets, adding "your own *move*: running it on
+  the finding's failure scenario shows only that it fixes that case, so also find a legal input that the
+  move should still refuse or handle, and run it". #81 asks for the same discipline for a park's reason.
+
+### A23. "Nothing does X" is claimed without searching where X would be *(×2, inside plumb; WATCH)*
+In true-wkt (DOGFOOD-LOG 2026-12-27), design pass 7 said that nothing files a defect in another
+repository, without a GitHub lookup, and an open issue there had covered it for almost three months.
+Design pass 4 said that nothing else records a survey after searching only that repository's branches,
+and its issues record half of it. In the covjson-msgspec audit (DOGFOOD-LOG 2026-12-10), a run said that
+no docstring gives a fetcher author the `Accept` header, and `media_type()`'s does. The "Affirmed"
+working note lists claims to verify by a run, but not a claim that something does not exist. Saying where
+the review looked is not enough, because design pass 4 did.
+- **Proposed target, held until such a claim overturns a finding or reaches a posted issue:** the
+  "Affirmed" working note, adding "'nothing does X' is a claim too: search each place that could contain
+  X (for a defect, the issue tracker) before you write it".
+
 ---
 
 ## B. Combine dossier: merge candidates (assembled, NOT executed)
@@ -909,7 +947,10 @@ a routed action, not a rotting note, linking A1's verifying-is-an-action rule).
 Working note), **A1(g)** (build the breaking input by *decoding bytes*, not a convenient literal that
 carries runtime types the wire never produces; parenthetical in sounding 10's Move).
 
-**Queue empty — the §A tail is fully landed.** Remaining before the batch closes:
+**Queued (2026-12-27):** **A22** (a move is tried on the case it fixes, not on a case that breaks it),
+which needs test runs before it lands.
+
+**The 2026-07-23 batch is fully landed.** Remaining before that batch closes:
 
 1. **Validation run** (not a landing): one external dogfood pass on a *new* target, honoring the
    provenance rule, to confirm the reworded notes fire and help rather than merely read well. This is
