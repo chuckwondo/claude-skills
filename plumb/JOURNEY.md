@@ -1377,6 +1377,157 @@ with CxC is acceptable, and links point to the GitHub repo.
   it. Plumb's own fix, a table in the example, was the one that failed. The model then proposed the
   template, and the maintainer chose it.
 
+### 42. (2026-12-27 to 2026-12-28) Tested against itself, never against its absence: the first comparison came out level
+
+- **Believed:** plumb finds structural problems that a plain request to the same model does not.
+  Every test round had compared one wording of plumb with another, so none of them had tested this.
+- **Broke:** in two steps.
+  - *The gap.* The model was listing what a talk could claim for plumb, and found that "Doesn't
+    Claude do this anyway?" had no answer.
+  - *The comparison.* Four kinds of review went over two public pull requests that plumb had never
+    seen, three times each: plumb, a plain "review this design" request, and two other design
+    skills. The pull requests were chosen to suit plumb's checks, and the rule for coming out ahead
+    was fixed before any run. Nobody came out ahead. The median review by plumb had 4 confirmed
+    structural problems on one pull request and 5 on the other. The plain request had 3 and 6, and
+    the other skills had 2 and 5, and 1 and 5. The only median with a false claim was the plain
+    request's on the first pull request, with 1.
+- **Corrected:** the claim, and then the question.
+  - *The claim.* The talk does not say that plumb finds more. It does not use the comparison
+    either, because the maintainer judged one grade wrong that both graders had agreed on. Nothing
+    was regraded, so these medians are a rough guide.
+  - *The question.* The maintainer asked whether some code would bring out the rules that set
+    plumb apart. In one library whose timing reads a private clock, plumb reported the clock in 3
+    of 3 reviews, and the plain request and the other two skills in 0 of 3 each. In a second case,
+    where tests patch the code's collaborators, plumb and the plain request did equally badly, with
+    0 of 3 each.
+- **Lesson:** a skill's first baseline is the same model without the skill. Comparing versions
+  shows that a change helped, but not that the skill does. The clock result is real but narrow,
+  because `no-dead-ends` was written from that same miss (beat 35). It shows that the rule does
+  its work on the case that defined it, not that plumb finds more in code it was not shaped by.
+- **Provenance:** shared. The model found the gap and proposed the comparison. The maintainer added
+  the two other skills, doubted the grade, and asked for the cases that led to the clock result.
+
+### 43. (2026-12-28) A pass that failed its repeat, and a miss that more words did not reliably fix
+
+- **Believed:** when a plain request finds a problem that plumb misses, plumb lacks a sentence, so
+  adding the sentence to the right rule closes the gap.
+- **Broke:** on a client library that sends its access token to any host that a server's link
+  points to. The plain request reported this in 4 of 5 reviews, and plumb in 0 of 5. Three changes
+  to the rules were tested, each with its target code and its pass mark fixed beforehand, and none
+  of them landed.
+  - *One had nothing to fix.* Plumb already caught its target in 5 of 5 reviews, so running the old
+    wording first (beat 38) removed it.
+  - *One did nothing.* Its target was missed in 5 of 5 reviews before the change and in 5 of 5
+    after it.
+  - *One passed, and then failed its repeat.* A sentence about limiting what an effect can reach
+    took the token case from 0 of 5 to 5 of 5. That run also contained the change that did nothing.
+    Repeated without it, the sentence got 2 of 5, and it needed 4. All five reviews described the
+    leak, but three of them parked the fix or offered one that is off by default.
+  - *The rewording helped one case and hurt others.* It asked for a limit that applies by default,
+    and the token was then caught in 4 of 5 reviews of the first library and 5 of 5 of a second,
+    where the old wording got 1 of 5. The same sentence was meant to cover a file name that a server
+    chooses, and there it got 3 of 5, below the bar of 4. On a library that should not have
+    triggered it, it raised a false alarm in 3 reviews, against 0 for the old wording.
+  - *Length was not the cause.* A version cut to 4,554 words also missed the token in 5 of 5
+    reviews.
+- **Corrected:** the experiment was closed, and `effects-at-edges` stayed as it was. The length
+  question did produce a shorter draft of SKILL.md, 6,518 words instead of 7,425, with the same 20
+  soundings. It passed every review check. In the one run where a user said that a finding was
+  wrong, it did not follow the reporting steps that had moved to another file, so those steps went
+  back word for word.
+- **Lesson:** 5 of 5 is one result, not a rate. Repeat a pass before landing it, and repeat it
+  with the change alone, because a change that passes in company may owe the pass to its company or
+  to chance. A sentence also does not only add. It moves attention toward the case it describes, and
+  the cost appears on code that has nothing wrong, so every test of a rule needs code that should
+  stay quiet. Two of the failed checks depended on how strictly a fix is read, with the second
+  grader stricter than the model. The rule that a disagreement counts against the change was
+  written before the runs, and without it a wording that failed would have been easy to argue for.
+- **Provenance:** mostly the model, with the decisions the maintainer's. The maintainer asked how
+  plumb could improve on the case that it lost. The model proposed the changes, the bars, and the
+  repeat, and the maintainer closed the experiment.
+
+### 44. (2026-12-29) One paragraph did about as well, so plumb has to earn its place in the field
+
+- **Believed:** beat 42's comparison had hidden plumb's advantage. It scored single reviews of
+  finished code, but the maintainer runs plumb several times, fixes what it finds between passes,
+  and uses it on designs and plans before there is any code.
+- **Broke:** when the comparison was run that way. The maintainer suspected that "a well-crafted
+  prompt is sufficient", so plumb's opponent was one paragraph that asks for a review of the
+  structure. The subjects were a design for a terminal debugger and a plan for a generator of
+  synthetic data. Each reviewer took each document through six passes, and after each pass a
+  separate session, playing the author, fixed what was right. That made 48 sessions, which cost
+  about $200 with the grading.
+
+  | | Plumb | The paragraph |
+  |---|---|---|
+  | Structural problems found in the design | 18 | 19 |
+  | Structural problems found in the plan | 29 | 26 |
+  | Total | 47 | 45 |
+  | Found by this reviewer alone | 8 | 6 |
+  | False claims | 1 | 2 |
+
+  - *The soundings did not explain the difference.* Of plumb's 98 structural findings, 87 were on
+    problems that the paragraph also found, and the rest were spread over many soundings.
+  - *Checking the grades changed the picture.* Before they were checked, blind to who had found
+    what, the totals were 59 and 50. Most of the corrections merged problems that one fix removes,
+    or took out problems that the original document did not have.
+  - *Some measures did favor plumb.* Counting every kind of problem, it found 82 and the paragraph
+    56. Of the 167 known problems, its final documents still had 14 and the paragraph's had 49. Its
+    reviews and revisions cost $42 against $36. The plan had said beforehand that these would be
+    reported and would not decide anything.
+- **Corrected:** the maintainer stopped the test and switched to the paragraph. The rule required
+  plumb to lead on three of four documents, by at least 4 in total. It could still have done so,
+  so the rule did not reach a verdict. The maintainer decided that a second stage, at about $200
+  more, was not worth it for a lead of 2. Plumb's wording is frozen, and the maintainer's own
+  reviews use this prompt, saved as a command that only a person can start:
+
+  ```text
+  Review this design, plan, or code.
+
+  Judge whether it has the right structure: how it models its data, where it puts
+  responsibilities, what its interfaces promise, and what will be hard to change
+  later. Look for inputs that a caller can't see or replace, such as the clock,
+  the environment, or a global setting. Leave out style and line-level bugs.
+
+  Read the documents and code it refers to, and run code where that settles a
+  question. Don't edit what you review.
+
+  Report the problems in order of importance. For each, give the location, the
+  problem, a concrete case where it causes harm, and the fix. Say so if you find
+  nothing worth changing.
+  ```
+
+  The sentence about inputs that a caller can't see is the one thing carried over from plumb. The
+  hidden clock came closest to a kind of problem that only plumb finds, but the sentence itself has
+  not been tested.
+- **Next, the field comparisons:** plumb can earn its place back on real work. None has been run as
+  of 2026-12-29. The plan is:
+  - *Same input, separate sessions.* A script gives the same design, plan, or code to plumb and to
+    the prompt, in two new sessions on the same files, with the same model and settings. Plumb is
+    switched off in the prompt's session, because the description that every session sees lists its
+    principles. Only the first review of each counts, because follow-up questions would differ.
+  - *Blind judging.* Other sessions rewrite both reviews as plain lists, merge them, and check each
+    problem against the code. The maintainer marks each one "worth fixing", "not worth it", or
+    "wrong", and only then learns which review it came from.
+  - *A bar fixed now.* There are ten comparisons, across designs, plans, and code, and each input is
+    chosen before either review is seen. Plumb earns its place back if it finds more problems worth
+    fixing in at least 8 of the 10. If the two were equally good, that would happen by chance about
+    1 time in 18.
+  - *No tuning on the way.* Neither wording changes until the ten are done. A kind of problem that
+    the prompt has missed at least twice by then becomes a candidate sentence for it.
+- **Lesson:** the size of a skill is a cost, so a skill has to beat the cheapest thing that could
+  replace it, and by enough to pay for its upkeep. Here 6,518 words led one paragraph by 2 problems
+  out of 53. This is the spine again, because plumb asks whether each part of a design is needed,
+  and nobody had asked that of plumb. Ask it early, because the answer decides whether the wording
+  is worth tuning at all. The limits are that this was two documents with one loop each, that the
+  reviewers and graders were the same model, and that it says nothing about other models. The
+  result is that no clear advantage showed, not that there is none.
+- **Provenance:** user-raised, and user-decided. The maintainer asked for tests that match how plumb
+  is used, on designs and plans and over several passes, and first suggested that a prompt might be
+  enough. The model wrote the plan, the paragraph, and the rule. The maintainer checked the first
+  grades one by one and left the rest to the model, whose own changes did not move a score. The
+  maintainer then stopped the test and asked for the field comparisons.
+
 ## The transferable method
 
 *The checklist for building any skill that encodes **judgment** rather than a mechanical check,
@@ -1385,7 +1536,8 @@ feedback-loop work, with beat 21 adding step 16 (open the loop) and beat 22 addi
 it). Beats 23 to 34 did not change a step, because they tested the loop rather than the build. Beat
 35 widened steps 2 and 10, after a demotion slipped between them. Beats 36 to 41 added to steps 11
 (names and templates), 12 (what counts as clean), and 17 (testing a fix, and filing what has to
-wait). The watch that beat 19 opened (A11 in TIGHTENING-SIGNALS.md) is still open, and beat 29
+wait). Beats 42 to 44 added to steps 2 (testing the skill against its absence) and 17 (repeating a
+pass). The watch that beat 19 opened (A11 in TIGHTENING-SIGNALS.md) is still open, and beat 29
 widened it beyond guide mode.*
 
 Two through-lines run under every step. The first is **the spine** (stated at the top of this
@@ -1415,7 +1567,11 @@ does not replace the person who uses it and says where it fails them.
    second factor is near zero for the sins you avoid: a cold probe looks unimportant when it is
    *pre-avoided*. Do not average the confound away; **stratify** by it, and **freeze** every cut
    decision in writing until the corpus is representative. That covers a demotion as much as a cut, and
-   a probe's wording can bias the metric as much as the corpus can (beat 35).
+   a probe's wording can bias the metric as much as the corpus can (beat 35). And before you tune
+   the skill, compare it with its absence: the same model, given one good paragraph instead (beats
+   42, 44). Comparing versions shows only that a change helped. Fix the rule for winning before any
+   run, use the skill the way it is used in practice, and check the grades without knowing which
+   side they help.
 3. **Add a deductive sweep for what runs can never show** (beats 3, 4). An inductive method is silent
    about the probes you *do not have*. Walk the field's canon to ask "is there a probe for each known
    principle?", independent of your code and so immune to its bias. Keep both finders: the inductive
@@ -1503,7 +1659,7 @@ does not replace the person who uses it and says where it fails them.
     phoning home. And note the boundary this exposes: single-sourcing (step 11's "reference, don't restate")
     stops at the *ship line*, a shipped artifact must be self-contained, so the shipped side re-states the
     minimum or splits the content by altitude.
-17. **Opening the loop is half of it; closing it is the other half** (beats 22, 38, 39, 40). An
+17. **Opening the loop is half of it; closing it is the other half** (beats 22, 38, 39, 40, 43). An
     intake with no consumption path is a suggestion box no one empties. Describe how a report
     becomes a refinement: triage it by the skill's *own* method (a report is a claim, so verify the
     miss by reconstructing and running the case, do not trust the report), then land it or decline
@@ -1511,11 +1667,12 @@ does not replace the person who uses it and says where it fails them.
     first report visibly mattered. Before you test a fix, run the case on the old wording, and
     write down beforehand how often it has to fail, because a case that the old wording already
     passes cannot show that the new wording helped (beat 38). Then try the fix on cases that did
-    not define the problem, because the ones that did are the first it learns to pass (beat 39). A
-    finding that has to wait is not dealt with until its issue has a number, so when it turns up
-    again, check that the issue exists before you call it a repeat (beat 40). Keep the human who
-    holds ground truth on the merge gate: "the tool missed X" is a reputation-plausible claim like
-    any other.
+    not define the problem, because the ones that did are the first it learns to pass (beat 39).
+    Include code that should stay quiet, and repeat a pass with that change alone before you land
+    it, because even 5 of 5 can fail its repeat (beat 43). A finding that has to wait is not dealt
+    with until its issue has a number, so when it turns up again, check that the issue exists
+    before you call it a repeat (beat 40). Keep the human who holds ground truth on the merge gate:
+    "the tool missed X" is a reputation-plausible claim like any other.
 
 **The single rule beneath all of them:** everything a reader will read, and every claim you make about
 your own corpus, label, source, or frame, is a *claim to be run*, not a fact to reason from. Apply the
