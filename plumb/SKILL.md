@@ -465,41 +465,23 @@ abstraction.
 
 ## How the clusters reinforce each other
 
-The soundings are not independent; the load-bearing finding usually lives where two
-of them meet. The map (from the observed co-fires):
+The soundings are not independent, and the load-bearing finding usually lives
+where two of them meet:
 
 - **correct-by-construction × one-source-of-truth:** a missing sum member is
-  silently omitted downstream, and the drift's *leverage* is that one source of
-  truth was lost, not the local omission. Model the outcome as a case *and* give it
-  one home.
-- **correct-by-construction × break-it-till-you-make-it (hunt the edge):**
-  `break-it-till-you-make-it` is *how you verify* a totality or illegal-state claim,
-  run the maximizing input; and `dont-hoodwink-the-checker` is what keeps the
-  checker able to *see* the red edge `break-it-till-you-make-it` feeds it.
+  silently omitted downstream. Model the outcome as a case *and* give it one home.
 - **nothing-lost-in-translation × illegal-is-impossible:** an unfaithful shape
   forces an invented axis, then guards, then a defensive comment. Fix the
   representation and the guards dissolve.
-- **effects-at-edges × source-sets-strictness:** a SHOULD conditional on an
-  unfetchable remote is the signal to push the effect to the edge, not to weaken the
-  rule.
-- **say-what-you-mean × break-it-till-you-make-it:** a name that lies about a shape is
-  most often surfaced by the breaking input that the true shape would have handled.
-- **source-sets-strictness × one-source-of-truth, source-sets-strictness ×
-  imports-flow-downhill:** an over-claimed severity and a coupling both trace back
-  to a single authority read wrong; verify the source once and both rank correctly.
-- **illegal-is-impossible × dont-hoodwink-the-checker:** a guard that raises to make
-  an operation unrepresentable (`illegal-is-impossible`) is enforced *statically* only
-  if the raising method is annotated `-> NoReturn` (`dont-hoodwink-the-checker`); the
-  nominal return type leaves the guard runtime-only, and the checker passes `if x:` /
-  `bool(x)` green.
+- **effects-at-edges × source-sets-strictness:** a SHOULD that depends on a remote
+  the code can't fetch means pushing the effect to the edge, not weakening the rule.
 - **no-dead-ends × one-source-of-truth:** a dead end makes a caller keep its own
   copy of what the code already knows, so the second source of truth sits across
   the module boundary, where a review of either side alone sees only one copy.
-- **no-dead-ends × effects-at-edges:** an effect injected through a seam satisfies
-  `effects-at-edges`, yet the seam can be private, open only to the code's own
-  tests, so a site that passes `effects-at-edges` is where to ask `no-dead-ends`'s
-  question: can a caller reach that seam? A test that fakes a seam only to capture a
-  value the code builds marks the same missing path from its side.
+- **no-dead-ends × effects-at-edges:** a seam can satisfy `effects-at-edges` and
+  still be private, open only to the code's own tests, so at each seam also ask
+  whether a caller can reach it. A test that fakes a seam only to capture a value
+  the code builds marks the same missing path from its side.
 
 ## Output
 
@@ -558,23 +540,17 @@ the most leverage].
 
 Write the report as plain Markdown, never inside a code block, and never wrap a
 finding in backticks. An item opens with its claim line: the sounding's name in
-bold, exactly as the Sounding names list gives it, then the location (a
-`file:line` in backticks, or a component), a colon, and what is off. The name is
-also the sounding's heading in this file and in EXAMPLES.md, so a reader can
-find its definition and a worked example. Each part after the claim line is a
-paragraph of its own, in this order:
+bold, exactly as its heading in this file gives it and never a cluster's name,
+then the location (a `file:line` in backticks, or a component), a colon, and what
+is off. Each part after the claim line is a paragraph of its own, in this order:
 
 - Failure scenario: the specific input and consumer that turn the flaw into a
   wrong outcome, down to the exact value, state, or call
-  (`Moment(naive, SECOND)`), never "an invalid combination". This is the same
-  downstream trace that set the finding's rank (the caller that trusts the lie,
-  the check it defeats), so you write it once and it serves twice.
+  (`Moment(naive, SECOND)`), never "an invalid combination".
 - A table of states, when the smell is an illegal state left representable:
-  count the states and show the legal slice, because a three-row table beats a
-  paragraph.
+  count the states and show the legal slice.
 - Why the obvious fix is wrong: on the highest-leverage finding only, the fix a
-  reader would try first and why it falls short, so the reader does not reach
-  for it.
+  reader would try first and why it falls short.
 - **Park:**, **Move:**, or both. **Park:** gives one of these reasons (see the
   Working note that begins "Measure that leverage"): out of scope, because the
   fix lies outside the change's boundary; unreachable, because the design keeps
@@ -587,16 +563,10 @@ paragraph of its own, in this order:
   change under review. When an item has both, **Park:** comes first and the
   **Move:** is a stopgap.
 
-After the findings, write the **Highest leverage:** line in this form, with the
-reason after "because", so a reader can check that the change was picked by its
-leverage. It gives one change and does not sum up the findings, because the
-opening line already counts them:
-
-`**Highest leverage:** <the one change that matters most>, because <why it has the most leverage>.`
-
-When the change that matters most is parked, **Highest leverage:** gives that
-change, not its stopgap, because a stopgap ranks under the cause it partly
-fixes.
+**Highest leverage:** gives one change and, after "because", why it has the most
+leverage. It does not sum up the findings, because the opening line already counts
+them. When the change that matters most is parked, it gives that change, not its
+stopgap, because a stopgap ranks under the cause it partly fixes.
 
 When nothing structural is off, write `Plumb is true.` instead. Either one is
 followed by the summary list, with every line present even when its answer is
@@ -606,8 +576,7 @@ nothing:
   each finding that "What this is NOT" sends to that lane, and only there,
   because such a finding is not an item and takes no rank. Give its location
   and what is off, with a bullet for each when a lane gets more than one.
-  Refer it to its lane, never to a tool by its name, because the reader may
-  review that lane with any tool.
+  Refer it to its lane, never to a tool by its name.
 - **Checked, no problems:** the soundings that bear on this change and found
   nothing.
 - **Not checked:** what the review did not verify, such as a breaking case it
@@ -630,31 +599,6 @@ instances as unnumbered bullets under it, each with its own claim line and
 **Park:**, **Move:**, or both, but no failure scenario, because it shares its
 cause's. Do not number or letter an instance, because the numbers rank findings
 and an instance is ranked with its cause.
-
-**Sounding names.** A finding cites one of these names, which are listed in rank
-order. A cluster's name (`correct-by-construction`, `good-fences`,
-`there-and-back-again`) groups its facets and never heads a finding.
-
-- `illegal-is-impossible`
-- `not-stringly-typed`
-- `outcomes-are-values`
-- `no-case-left-behind`
-- `dont-hoodwink-the-checker`
-- `one-source-of-truth`
-- `imports-flow-downhill`
-- `hide-the-how`
-- `one-job`
-- `functions-follow-fields`
-- `have-it-or-eat-it`
-- `no-dead-ends`
-- `effects-at-edges`
-- `nothing-lost-in-translation`
-- `a-lid-for-every-pot`
-- `source-sets-strictness`
-- `say-what-you-mean`
-- `right-check-right-place`
-- `measure-twice-cut-once`
-- `break-it-till-you-make-it`
 
 **Guide mode**: walk the soundings as questions for the design at hand, each
 labeled with its sounding's name, answer each for the specific case (not in the
@@ -695,91 +639,49 @@ phoning home.
 ## Working notes
 
 - Rank by *leverage*, not count. One "this should be a sum type" beats ten nits.
-- Measure that leverage by tracing the flaw to what *consumes* it. A mislabeled
-  case or a lying name is a nit until you follow it downstream to the thing it
-  breaks: a check it defeats, a caller it silently misleads; the blast radius
-  sets the rank, not the size of the local wrongness. Count every consumer the
-  design allows, not only the ones that exist today: a state that nothing reads
-  yet ranks by the reader the design intends for it, and two copies that agree
-  today rank by the edit that makes them differ. Trace against a second target
-  too: the work's own *charter* (the issue's stated motivation), since a diff can be
-  flawless in *what it does* and still under-deliver the issue it claims to close, and
-  a half-delivered charter is itself a leverage finding. Trace upstream as well,
-  to a cause that several findings share. Each finding's own trace stops at its
-  own cause, so compare the findings before ranking them: for every two whose
-  moves change the same type, value, or function, ask whether one move would
-  remove the other finding. If it would, that move's finding is the cause and the
-  other is one of its instances. Then ask the same of the cause, against the other
-  findings and against any move you set aside as out of scope, because a cause
-  near the diff is often an instance of a deeper one. Report the deepest cause as
-  one finding, ranked by everything it produces even when its move lies outside
-  the change, and list each instance under it as evidence, with its own sounding
-  name, because ranking each instance by its own cost leaves the cause below the
-  symptoms it keeps producing. A move inside the change that removes some of the
-  instances goes under the cause as a stopgap, not above it. The downstream trace
-  also splits *fix*
-  from *note-and-park*, by the reasons a **Park:** gives (see Output).
-  *Unreachable*: name the design that keeps every consumer out, and give the
-  cost-vs-risk in a line. *Out-of-scope*: the defect is
-  reachable and load-bearing, but the fix lives outside the change's agreed
-  boundary (a sibling module's crash on the same input the new rule flags); park
-  it to a *filed follow-up issue*, a routed action, not a note that rots. A
-  rule from whoever asked for the review (e.g., only defects a user would see,
-  ranked by user-visible effect) is not a reason to park, because it decides
-  only the list for the author that Output describes. Park a shared cause
-  once, as one issue for the cause, not one per instance. Fix a dead end
-  (`no-dead-ends`) whose workaround recurs in the change rather than park it.
-- Prefer the change that makes an illegal state *unrepresentable* over the one that
-  adds a guard.
-- Judge against the ideal, not the incumbent. A widespread bad pattern is a bigger
-  finding, not an excuse.
-- A name is part of the design: a misleading name is a defect, not a preference.
+- Measure that leverage by tracing the flaw to what *consumes* it: a check it
+  defeats, a caller it silently misleads. The blast radius sets the rank, not the
+  size of the local wrongness. Count every consumer the design allows, not only
+  the ones that exist today: a state that nothing reads yet ranks by the reader
+  the design intends for it, and two copies that agree today rank by the edit that
+  makes them differ. Trace against the work's own *charter* too (the issue's
+  stated motivation), because a diff that under-delivers the issue it claims to
+  close is itself a leverage finding. Trace upstream as well, to a cause that
+  several findings share. Each finding's own trace stops at its own cause, so
+  compare the findings before ranking them: for every two whose moves change the
+  same type, value, or function, ask whether one move would remove the other
+  finding. If it would, that move's finding is the cause and the other is one of
+  its instances. Then ask the same of the cause, against the other findings and
+  against any move you set aside as out of scope, because a cause near the diff is
+  often an instance of a deeper one. Report the deepest cause as one finding,
+  ranked by everything it produces even when its move lies outside the change, and
+  list each instance under it as evidence, with its own sounding name. A move
+  inside the change that removes some of the instances goes under the cause as a
+  stopgap, not above it. The downstream trace also splits *fix* from
+  *note-and-park*, by the reasons a **Park:** gives (see Output). *Unreachable*:
+  name the design that keeps every consumer out, and give the cost-vs-risk in a
+  line. *Out-of-scope*: the defect is reachable and load-bearing, but the fix
+  lives outside the change's agreed boundary, so park it to a *filed follow-up
+  issue*. Park a shared cause once, as one issue for the cause, not one per
+  instance. Fix a dead end (`no-dead-ends`) whose workaround recurs in the change
+  rather than park it.
 - Be concrete: name the exact case, the exact rename, the exact seam. "Consider
   decoupling" is not a finding; "`_bridging` imports `validation`, inverting the
   layering: inject the check instead" is.
 - When a sounding doesn't apply, say so briefly; don't manufacture a finding to
   fill it.
-- Run plumb at all three altitudes: as *guide* questions before code exists, on the
-  *plan* once there is one, and on the *diff* after. They are complementary, not
-  redundant: each catches flaws the others cannot. The plan judges the *stated
-  shape*, so some errors are only legible once code exists; the diff, run *after*
-  the correctness review and its fixes, catches structural debt a correctness fix
-  introduced. Read a clean diff-pass as a *positive* signal the plan was thorough, not
-  a wasted run. Two diff-specific failure modes: it can surface a *higher* sounding the
-  plan's fix produced without claiming it (re-rank the landed fix against all
-  soundings, not just the one it targeted), and it can *miss* fresh debt the
-  implementation added (affirming the plan's fix landed is not sweeping the new code,
-  see the "Affirmed" note). And the load-bearing move often lands in *none* of the
-  three passes but the *design dialogue between them*: a reviewer's pushback after the
-  guide walk, where the real reshaping happens. (On #14 the plan-review's headline was
-  a host-app naming collision; the diff-review's was a one-source-of-truth drift that
-  only existed once code was written: two passes, two different load-bearing findings.)
-- "Affirmed" is not "closed"; verifying a claim is an action, not an argument. "The fix
-  landed", "the edge is bounded", "it's negligible" are *claims*; verify them by
-  doing: sweep the new code for a fresh instance of the same sounding (affirming one
-  landed is the cue to hunt its *other* instances, not to close it out), or
-  *construct and run* the breaking input. When you authored what you're reviewing,
-  this is mandatory: a self-authored design rationalizes its own soundings, and only
-  a run survives confirmation bias (a careful code-read, even a subagent's, is still
-  reasoning until run). The claim need not be code: a docstring, a narrative `.md` no
-  build executes, a test's own predicate (copied from the code it guards, so blind to
-  that predicate going stale), a `# pragma: no cover`, each is an un-run assertion,
-  and after a decision *reverses*, stale prose is the top risk because nothing compiles
-  it. The verification must hunt the ground the last sweep *skipped*: re-running the cases
-  already green is confirmation bias in a lab coat. Provenance to plan around: a
-  self-authored design does not reliably run its own claims even when this note says to,
-  so the likeliest real trigger is an external prompt, a reviewer, or the user, who is
-  not the author. A specific shape to catch yourself in: a sounding firing *positive*
-  on a site (`one-source-of-truth`: "one clean assembly point") masks a different
-  sounding firing *negative* on the *same* site (`illegal-is-impossible`: "and the
-  exact place a collision hides"), because the flattering read arrives first and you
-  stop; before leaving a site you affirmed, ask which sounding could *indict* it.
-- A decision that *reverses* is a distinct trigger: it turns every artifact that
-  described the now-impossible path into a lie, and prose is the least-checked of them,
-  nothing compiles a stale `.md`. After any reversal, sweep by what no build executes:
-  narrative `.md` (top risk) > doctested docstrings (`pytest --doctest-modules`) >
-  typechecked-and-tested code. Grep the prose deliberately, the checker will not flag it.
-  And the stale artifact need not be *your* doc: a reversal can invalidate a *sibling
-  ticket* whose premises leaned on the old behavior (an issue's own Constraints citing a
-  case a same-day merge just made unreachable), so check a ticket against HEAD, not only
-  against when it was written.
+- "Affirmed" is not "closed". "The fix landed", "the edge is bounded", and "it's
+  negligible" are *claims*, and so are a docstring, a narrative `.md`, and a test's
+  own predicate. Verify one by running the breaking input, or by sweeping the new
+  code for another instance of the same sounding, not by arguing for it or by
+  rerunning the cases that already passed. When you authored what you're reviewing,
+  this is mandatory. Rank a landed fix again against all the soundings, not only the
+  one it targeted, because the fix can raise a higher one. A sounding that finds a
+  site good (`one-source-of-truth`: "one clean assembly point") can hide another
+  that finds the same site bad (`illegal-is-impossible`: "and the exact place a
+  collision hides"), so before leaving a site you affirmed, ask which sounding could
+  *indict* it.
+- A decision that *reverses* makes every artifact that described the old path
+  untrue, and nothing compiles prose. Search for the old claim in the narrative
+  `.md` files first, then docstrings, then the code and tests, and in any open issue
+  whose premises leaned on it.
