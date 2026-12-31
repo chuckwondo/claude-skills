@@ -3864,3 +3864,141 @@ contributor's diff). Those two are the only existing non-`self` data.*
     pass 7 did not look at GitHub, and repository pass 5 had tested every
     geometry type. Its failure scenario listed the four uncovered ones, so only
     its opening sentence was wrong, and it is not an instance of this lesson.
+
+- **2026-12-12: covjson-msgspec whole-repo audit, slice 4 (the xarray bridge
+  and the helpers the bridges share). One review run, then a walk that broke
+  two of the run's moves and two of its reasons to wait.** Review mode over
+  existing code at `5fe737e`, from a saved prompt in a fresh session, like
+  slices 1 to 3. The walk took each finding to the maintainer one at a time,
+  from 2026-12-12 to 2026-12-20. xarray is a Python library for labeled arrays,
+  and CF is the convention that netCDF files use for units, times, and missing
+  values.
+  `Corpus: self-plumbed · clean · python · library · active`
+  Skill version: 73d3894, matched by the full skill text in the transcript. The
+  run cited soundings by number, and this entry gives their current names.
+  Unhomed: none.
+
+  **Fired.** Ten findings and one park.
+
+  | Finding | Sounding | What is off | Result |
+  | --- | --- | --- | --- |
+  | 1, headline | `one-source-of-truth` | `from_xarray` writes documents that `validate` rejects | #380 |
+  | 2 | `illegal-is-impossible` | longitude and latitude are assigned by position | #381 |
+  | 3 | `nothing-lost-in-translation` | CF's own coordinate system attributes are ignored | #381 |
+  | 4 | `break-it-till-you-make-it` | year 0 raises `AttributeError` | #382 |
+  | 5 | `a-lid-for-every-pot` | integers with a null come back as floats | #384 |
+  | 6 | `no-dead-ends` | losses are undocumented, and nested data is dropped | #385, #387 |
+  | 7 | `one-source-of-truth` | methods restate their functions' defaults | #398 |
+  | 8 | `a-lid-for-every-pot` | `sel` fails on non-standard calendars | comment on #304 |
+  | 9 | `source-sets-strictness` | undecoded times lose their reference date | #399, items on #195 |
+  | 10 | `nothing-lost-in-translation` | the default rounds coordinates | #383 |
+
+  Issue numbers in this entry without a repository are covjson-msgspec's. The
+  self-check promoted finding 10 from below finding grade. The walk found one
+  more bug (#397). The park, integers above 2**53 with a null, stood after a run
+  of its alternative, and #384 states it as a limit.
+
+  **Headline.** `from_xarray` decides what is conformant by its own rules, and
+  `validate` has another copy of them. Five dataset layouts get a domain type
+  whose rules they break, and a variable without `units` gets no parameter,
+  though Section 6.4 requires `"parameters"`. Nothing raises, so a caller serves
+  a document that the same library rejects. `net:` derive the domain type from
+  `validate`'s table, refuse what has no conformant form, and test that every
+  dataset either converts to a valid document or raises.
+
+  **A22 twice more, under a caller rule that does not cover it.** The prompt
+  said "Run a proposed move on the breaking case before the report says it
+  works". Both moves passed that case and failed on another legal input:
+  - Finding 5's move wrote `"integer"` when the variable's encoding records an
+    integer type. It fixed the round trip and the CF file. In the walk, a value
+    edited in place to 1.5 kept its `uint8` encoding, so the move wrote 1, where
+    the code under review writes 1.5. The filed version also requires every
+    value to be a whole number.
+  - Finding 8's move built dates with `cftime.num2date`. It accepted
+    `2000-02-30` in a 360-day calendar, the case it was for. In the walk it
+    raised `TypeError` on `2000` and on `2000-02`, which the code must also
+    read.
+
+  Finding 9's move is a different lapse. It kept numeric times when the caller
+  pins the axis, the report marked it "Not run as a patch", and a pinned axis
+  writes the same wrong output. A22's proposed text would have asked for the
+  input that broke the first two, and these cases can serve as its test runs.
+
+  **A reason to wait, asserted twice under a rule against it.** The prompt said
+  that "additive" and "two-way door" are claims to run, because slice 3 had
+  made that read three times. The run's comparison table still said "Nothing
+  locks in" for findings 5 and 9 without a run:
+  - Finding 5: "restoring `"integer"` later only corrects a type". Against the
+    fixed output, a caller's `np.isnan(a).sum()` goes from 1 to 0, because the
+    fix returns a masked integer array.
+  - Finding 9: the caller "runs `xr.decode_cf` first". A document written before
+    the fix has lost its reference date for good, and datasets in "days since"
+    and "months since" write identical documents.
+
+  This is next to A20 rather than another instance of it. A20 reads an
+  *addition* as easy to undo because it breaks no caller. Here a *bug fix* is
+  read as safe to delay, although it changes what callers get back or cannot
+  repair what they already wrote.
+
+  **The opposite error: a one-way door that the project had already opened.**
+  The run type-checked a caller that matches every error code, saw a new code
+  break it, and said that each new code must land before the first release. The
+  run was right and the conclusion was not. ADR-0006 already treats that failure
+  as the wanted signal when a finding kind is added. The maintainer applied the
+  same rule to the error codes, and ADR-0024 now states it. The ADR was not
+  among the ones that the prompt listed. *Candidate (wording gap,
+  `measure-twice-cut-once`), first instance:* what counts as a breaking change
+  is the project's decision, so look for a recorded one before calling a change
+  one-way.
+
+  **Two losses were listed but not traced to a consumer.**
+  - The run put the default's coordinate rounding below finding grade because
+    the change is at most 5.68e-14. The self-check ran a caller: on a 0.1 degree
+    grid, 199 of 360 coordinates change, and `sel(x=12.3)`, which finds a value
+    before the round trip, raises `KeyError` after it.
+  - Finding 6 listed "category codes beyond the first per category" among
+    undocumented losses. In the walk, that loss turned a conformant coverage
+    into one that `validate` rejects, so it became its own bug (#397). No corpus
+    document has such a category, but the example in the spec's Section 3 does.
+
+  This is an application lapse, because the "Measure that leverage" working note
+  already says to trace a flaw to what consumes it. The rounding is also a third
+  field case for claude-skills #83 (`nothing-lost-in-translation` has no
+  Boundary for a lossy default, and its Smell misses a lossy read): the default
+  is lossy, a faithful option exists, and the docstring calls the loss inherent,
+  which it is not.
+
+  **A23 twice more, neither enough to land it.** Finding 1 said that no test
+  asks whether the output validates, and four tests do. Drafting the issue
+  caught it, and the finding held on a narrower claim: no test does so for a
+  layout that breaks a rule. Finding 6 rejected an alternative because "no
+  caller has asked for it", and the self-check withdrew that reason.
+
+  **What worked.** Three of slice 3's lessons went into the prompt as rules, and
+  each one held:
+  - *Probe with what callers pass.* Datasets decoded by `xr.decode_cf`, rather
+    than built by hand, showed finding 3's projected grid labeled as geographic
+    and finding 5's `uint8` land cover written as floats. This supports slice
+    3's candidate run target for `break-it-till-you-make-it`, the real
+    implementations that a caller plugs into a seam.
+  - *Start from each clause of the spec, not from the code's checks.* A table of
+    the clauses that the output must meet came out of this rule, and it includes
+    some that `validate` does not check, e.g., the order of a range's axes. This
+    supports slice 3's candidate for `source-sets-strictness`.
+  - *Run the alternative before parking.* The park's alternative, a nullable
+    integer array, keeps the exact value on the locked xarray and raises on the
+    oldest supported one. The walk did not overturn it.
+
+  The text that landed for claude-skills #82 (plumb ranks and parks findings
+  one by one when they share a root) held as well. Findings 2 and 3 change the
+  same two functions and became one issue, and finding 1 groups its instances
+  under one cause.
+
+  **Provenance.** The run read private memory notes before it saved its report,
+  which the prompt forbids. It reran every defect that those notes mention, but
+  its fires are not fully independent of earlier sessions.
+
+  **Triage.** HELD: the run, the walk, and this entry are the model's, and the
+  maintainer approved each filing. A22 gains two instances with runnable cases.
+  A20's neighbor (a bug fix read as safe to delay) and the recorded-policy
+  candidate are first instances. A23 stays on watch. All go to the maintainer.
